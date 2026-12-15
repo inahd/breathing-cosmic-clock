@@ -231,6 +231,9 @@ button:disabled{opacity:.5;cursor:default}
           <g id="lunar-overlay"></g>
           <g id="marma-overlay"></g>
           <g id="nyasa-overlay"></g>
+          <g id="nitya-overlay" style="display:none"></g>
+          <g id="vowel-overlay" style="display:none"></g>
+          <g id="kama-overlay" style="display:none"></g>
         </g>
       </svg>
       <figcaption id="body-orientation">Front view · the body’s right is on your left.</figcaption>
@@ -242,9 +245,13 @@ button:disabled{opacity:.5;cursor:default}
         <button id="anatomy-lunar" aria-pressed="false" type="button">Lunar route</button>
         <button id="anatomy-marma" aria-pressed="false" type="button">Marma</button>
         <button id="anatomy-nyasa" aria-pressed="false" type="button">Mātṛkā-nyāsa</button>
+        <button id="anatomy-nitya" aria-pressed="false" type="button">Nityā sites</button>
+        <button id="anatomy-vowel" aria-pressed="false" type="button">Vowel forms</button>
+        <button id="anatomy-kama" aria-pressed="false" type="button">Kāma sites</button>
       </div>
       <label id="body-clock-setting">Breath clock <select id="body-clock"></select></label>
       <label id="body-route-setting" hidden>Laterality in the commentary <select id="body-route" name="body-route"><option value="man">Man · waxing right</option><option value="woman">Woman · waxing left</option></select></label>
+      <label id="body-kama-setting" hidden>Kāma text <select id="body-kama"><option value="pcs">Pañcasāyaka 1.11</option><option value="smd">Smaradīpikā 60-61</option></select></label>
       <label id="body-region-setting" hidden>Marma landmark <select id="body-marma"></select></label>
       <div id="body-nyasa-setting" hidden>
         <label>Placement order
@@ -279,6 +286,9 @@ button:disabled{opacity:.5;cursor:default}
         <section id="marma-readout" class="body-readout" hidden></section>
         <section id="breath-readout" class="body-readout"></section>
         <section id="lunar-readout" class="body-readout" hidden></section>
+        <section id="nitya-readout" class="body-readout" hidden></section>
+        <section id="vowel-readout" class="body-readout" hidden></section>
+        <section id="kama-readout" class="body-readout" hidden></section>
       </div>
       <p>Breath and lunar readings follow the main time scrubber and use the original clock data.</p>
     </div>
@@ -854,7 +864,7 @@ const SERP_SRC = 'stated MC 12.19 + Pīyūṣadhārā (quotes Viśvakarmā); als
 const MAN_SRC = 'stated Nārada (in Muhūrtamārtaṇḍa, Nārada-saṃhitā), Viśvakarmaprakāśa, Vṛddhavasiṣṭha/Kaśyapa; "Nabhasya" = Sun entering Siṃha (Pīyūṣadhārā)';
 
 /* Fixed vāstu-puruṣa limbs (BS 53.51-54 in Iyer's 1884 numbering = ch. 52 in Kern/GRETIL). Right side stated; left = mirror across the NE-SW diagonal (verse 54: "others hold the left limbs"). */
-const BSREF = 'Bṛhat Saṃhitā 53.51-54 in Iyer\'s 1884 translation (ch. 52 in the Sanskrit editions; verse numbers there may differ)';
+const BSREF = 'Bṛhat Saṃhitā 52.51-54 (GRETIL; = 53.51-54 in Iyer 1884)';
 const LIMBS_R = [
  ['head', [0, 0], 'stated', 'v.51: "Agni holds his head" (Agni/Śikhin = the NE corner god, labelled Īśa on this board)'],
  ['face', [1, 1], 'stated', 'v.51: "Āpa [holds] his face"'],
@@ -864,7 +874,11 @@ const LIMBS_R = [
  ['right ear', [0, 2], 'stated', 'v.52 (Jayanta)'],
  ['right breast', [0, 3], 'stated', 'v.52 (Indra)'],
  ['right shoulder', [0, 4], 'stated', 'v.52 (Sūrya)'],
- ['right arm', [0, 6], 'stated', 'v.52: the gods from Satya (Satya, Bhṛśa, Antarikṣa) hold the right arm'],
+ ['right arm (Satya)', [0, 5], 'stated', 'v.52cd: "satyādyāḥ pañca bhuje": the five gods from Satya hold the right arm'],
+ ['right arm (Bhṛśa)', [0, 6], 'stated', 'v.52cd: five gods from Satya hold the arm'],
+ ['right arm (Antarikṣa)', [0, 7], 'stated', 'v.52cd: five gods from Satya hold the arm'],
+ ['right arm (Anila)', [0, 8], 'stated', 'v.52cd: five gods from Satya hold the arm (Anila = the SE corner god, labelled Agni here)'],
+ ['right arm (Pūṣan)', [1, 8], 'stated', 'v.52cd: five gods from Satya hold the arm'],
  ['right hand', [1.5, 6.5], 'stated', 'v.52: "Savitā and Sāvitra hold the right hand"'],
  ['right side', [2.5, 8], 'stated', 'v.52: "Vitatha and Bṛhatkṣata hold the right side"'],
  ['belly', [4, 6.5], 'stated', 'v.53: "Vivasvān holds the belly"'],
@@ -873,11 +887,13 @@ const LIMBS_R = [
  ['right shank', [6, 8], 'stated', 'v.53 (Bhṛṅgarāja)'],
  ['right buttock', [7, 8], 'stated', 'v.53 (Mṛga)'],
  ['heart', [4, 4], 'stated', 'v.54: "Brahmā his heart"'],
- ['penis', [6.5, 6.5], 'stated', 'v.54: "Indra and Jaya hold his penis"'],
+ ['penis', [6.5, 6.5], 'fits', 'v.54cd: "śakra-jayantau", Śakra (Indra) and Jayanta hold the penis (GRETIL and Utpala; Iyer reads Indra and Jaya). Placed on the inner Indra/Jaya cells: whether this Jayanta is the inner Jaya is our reading'],
  ['feet', [8, 8], 'stated', 'v.54: "the Pitṛ Devas his feet"']];
 const ONAXIS = new Set(['head', 'face', 'breast', 'heart', 'penis', 'feet']);
-const LIMBS = LIMBS_R.concat(LIMBS_R.filter(l => !ONAXIS.has(l[0])).map(([p, [r, q], , t]) => [p.startsWith('right') ? p.replace('right', 'left') : 'left ' + p, [q, r], 'fits', 'v.54 says the other gods hold the left limbs in the same way; this god = our mirror of the right-side one across the NE-SW axis (' + t.replace(/^v\.\d+: /, '') + ')']));
-const LIMBSEGS = [['head', 'face', 'breast', 'heart', 'penis', 'feet'], ['breast', 'right shoulder', 'right arm', 'right hand'], ['breast', 'left shoulder', 'left arm', 'left hand'],
+const UTPALA_LEFT = /nipple|eye|ear|breast|shoulder|arm|hand|side|knee|shank/;
+const LIMBS = LIMBS_R.concat(LIMBS_R.filter(l => !ONAXIS.has(l[0])).map(([p, [r, q]]) => { const ut = UTPALA_LEFT.test(p);
+  return [p.startsWith('right') ? p.replace('right', 'left') : 'left ' + p, [q, r], ut ? 'stated (Utpala)' : 'fits', 'v.54ab: the others hold the left limbs likewise. ' + (ut ? 'Utpala\'s commentary names this god for the left limb; it matches the mirror of the right side across the NE-SW axis.' : 'No god named for this left limb; placed by mirroring the right side across the NE-SW axis.')]; }));
+const LIMBSEGS = [['head', 'face', 'breast', 'heart', 'penis', 'feet'], ['breast', 'right shoulder', 'right arm (Satya)', 'right arm (Bhṛśa)', 'right arm (Antarikṣa)', 'right arm (Anila)', 'right arm (Pūṣan)', 'right hand'], ['breast', 'left shoulder', 'left arm (Satya)', 'left arm (Bhṛśa)', 'left arm (Antarikṣa)', 'left arm (Anila)', 'left arm (Pūṣan)', 'left hand'],
  ['right eye', 'right ear', 'right breast', 'right shoulder'], ['left eye', 'left ear', 'left breast', 'left shoulder'],
  ['penis', 'right thigh', 'right knee', 'right shank', 'right buttock', 'feet'], ['penis', 'left thigh', 'left knee', 'left shank', 'left buttock', 'feet'],
  ['heart', 'right side'], ['heart', 'left side'], ['heart', 'belly'], ['heart', 'left belly'], ['breast', 'right nipple'], ['breast', 'left nipple']];
@@ -888,7 +904,7 @@ function fixedLimbs(c, part) { const P_ = {}; LIMBS.forEach(([p, [r, q]]) => P_[
   LIMBSEGS.forEach(seg => { g += `<path d="${seg.map((p, j) => (j ? 'L' : 'M') + P_[p].join(' ')).join(' ')}"/>`; });
   g += `<circle cx="${P_.head[0]}" cy="${P_.head[1]}" r="${c * .38}" stroke-width="${c * .08}"/></g>`;
   if (part === 'lines') return g; g = '';
-  LIMBS.forEach(([p, [r, q], lab, t]) => { const [x, y] = P_[p], st = lab === 'stated';
+  LIMBS.forEach(([p, [r, q], lab, t]) => { const [x, y] = P_[p], st = lab.startsWith('stated');
     g += `<circle data-tip="${esc(tipTxt('Fixed Vāstu Puruṣa · ' + p + ' · ' + cellGod(r, q), t + '\nThe fixed vāstu-man lies face down, head at NE, feet at SW (v.51). His right side is the E and S sides of the board.', lab + ' · ' + BSREF))}" cx="${x}" cy="${y}" r="${c * .1}" fill="${st ? '#cbb9f5' : '#0c0b1d'}" stroke="#cbb9f5" stroke-width="2"/>`; });
   return g; }
 function drawVastu(S) {
@@ -941,7 +957,7 @@ function drawVastu(S) {
     o += `<g data-tip="${esc(tipTxt(PLN[p] + ' seat · ' + (d === 'C' ? 'centre' : d), (SEATS === 'garuda' ? 'Garuḍa 1.17.5-6: Sun in the centre, the weekday order dealt from the north-east, clockwise.' : 'Matsya seating (= Bhṛgu-saṃhitā 29.155-156): cardinals from the east, corners from the south-east, both clockwise.') + (lord ? '\nDay lord now.' : '') + (hwp ? '\nHalf-watch planet now (SvT dial).' : ''), 'seats stated; drawing them on this board = our overlay'))}"><circle cx="${x}" cy="${y}" r="${c * .34}" fill="#0c0b1d" stroke="${lord ? SUN : hwp ? MOON : '#5a54a8'}" stroke-width="${lord || hwp ? 3 : 1.5}"/><text x="${x}" y="${y + 5}" font-size="${Math.max(12, c / 3.4)}" text-anchor="middle" fill="${lord ? SUN : hwp ? MOON : '#d6d1f6'}" font-weight="600">${p}</text></g>`; }
   o += `<text x="${-14}" y="${-4}" font-size="13" fill="#b3afd2">East ↑</text>`;
   s.innerHTML = o; s.setAttribute('viewBox', `-22 -22 ${w + 44} ${w + 44}`);
-  document.getElementById('vinfo').innerHTML = `Ring: <b>${tan ? 'tantric' : 'Bṛhat Saṃhitā'}</b> · lit cell <b>${esc(RG[cur])}</b> · half-watch ${esc(S.f.hw_no)} (${esc(S.f.hw_part)}), guardian ${esc(S.f.hw_guard)} ${esc(S.f.hw_dir)}<br>Hands: <span style="color:#bdb8e6">guardian</span>, <span style="color:#c25a5a">Rāhu</span>, <span style="color:#f0b44c">Sun in sky</span>, <span style="color:#9fc3ff">yoginī</span><br><span style="color:#ff8fb1">Rāhu's mouth</span> ${VB.mouth} corner (☊ outside the board) (${esc(BLDNAME[BLD])} count; stated) · <span style="color:#7fe0d0">${figure === 'fixed' ? 'fixed Vāstu Puruṣa</span> head NE, limbs on the gods BS 53.51-54 names (solid dot = stated, hollow = left side by mirror, fits)' : figure === 'none' ? 'figure hidden</span>' : 'moving vāstu-man</span> head ' + VB.head + ' (▲ outside the board; stated)'} · inner 49 cells: no stated clock<br>Rāhu-kāla ${esc(S.f.rahu_kala)} · gulika ${esc(S.f.gulika)} · yamagaṇḍa ${esc(S.f.yamaganda)} · kulika ${esc(S.f.kulika_win)}`;
+  document.getElementById('vinfo').innerHTML = `Ring: <b>${tan ? 'tantric' : 'Bṛhat Saṃhitā'}</b> · lit cell <b>${esc(RG[cur])}</b> · half-watch ${esc(S.f.hw_no)} (${esc(S.f.hw_part)}), guardian ${esc(S.f.hw_guard)} ${esc(S.f.hw_dir)}<br>Hands: <span style="color:#bdb8e6">guardian</span>, <span style="color:#c25a5a">Rāhu</span>, <span style="color:#f0b44c">Sun in sky</span>, <span style="color:#9fc3ff">yoginī</span><br><span style="color:#ff8fb1">Rāhu's mouth</span> ${VB.mouth} corner (☊ outside the board) (${esc(BLDNAME[BLD])} count; stated) · <span style="color:#7fe0d0">${figure === 'fixed' ? 'fixed Vāstu Puruṣa</span> head NE, limbs on the gods BS 53.51-54 names (solid dot = stated in the verse or Utpala, hollow = fits)' : figure === 'none' ? 'figure hidden</span>' : 'moving vāstu-man</span> head ' + VB.head + ' (▲ outside the board; stated)'} · inner 49 cells: no stated clock<br>Rāhu-kāla ${esc(S.f.rahu_kala)} · gulika ${esc(S.f.gulika)} · yamagaṇḍa ${esc(S.f.yamaganda)} · kulika ${esc(S.f.kulika_win)}`;
 }
 const LOSHU = [6, 1, 8, 7, 5, 3, 2, 9, 4], WDN = {Su: 0, Mo: 1, Ma: 2, Me: 3, Ju: 4, Ve: 5, Sa: 6}, PN = {Su: 'Sun', Mo: 'Moon', Ma: 'Mars', Me: 'Mercury', Ju: 'Jupiter', Ve: 'Venus', Sa: 'Saturn'};
 function drawSquares(S) {
@@ -1021,11 +1037,11 @@ function state(m) {
 const bodyById = id => document.getElementById(id);
 const BODY_SITES = [[143,572],[145,548],[152,535],[148,404],[170,305],[170,251],[170,186],[143,182],
   [170,115],[170,70],[156,56],[139,65],[156,47],[143,44],[170,21]];
-const BODY_MODES = ['breath','lunar','marma','nyasa'];
+const BODY_MODES = ['breath','lunar','marma','nyasa','nitya','vowel','kama'];
 let activeView = 'wheel', bodyRenderKey = '';
 const activeBodyLayers = new Set(['breath']);
 const nyasaRoutesLinked = () => activeBodyLayers.has('nyasa') && activeBodyLayers.has('lunar');
-const bodyClock = bodyById('body-clock'), bodyRoute = bodyById('body-route'), bodyMarma = bodyById('body-marma');
+const bodyClock = bodyById('body-clock'), bodyRoute = bodyById('body-route'), bodyMarma = bodyById('body-marma'), bodyKama = bodyById('body-kama');
 const bodyNyasa = bodyById('body-nyasa'), nyasaPrev = bodyById('nyasa-prev'), nyasaNext = bodyById('nyasa-next');
 const nyasaPlay = bodyById('nyasa-play'), nyasaMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const nyasaCurrent = bodyById('nyasa-current'), nyasaLast = BODY_DATA.nyasa.length - 1;
@@ -1051,6 +1067,12 @@ function lunarBodyReading(tithi, profile) {
   const phase = tithi <= 15 ? 'śukla' : 'kṛṣṇa';
   const position = BODY_DATA.tithis[phase][(tithi - 1) % 15];
   return {site: BODY_DATA.sites[position-1], side:BODY_DATA.sides[profile+'/'+phase], phase};
+}
+/* Poison kalā (viṣakalā): Īśānaśiva 39.153 "the 7th site from the nectar"; TR 30.14-17 + Manoramā spell the loop
+   (man: bright day 1 at right heart, up to crown, down the whole left side, up right toe → navel). Same 30-step loop, +6. */
+function poisonBodyReading(tithi, profile) {
+  if (!Number.isInteger(tithi) || tithi < 1 || tithi > 30) return null;
+  return lunarBodyReading(((tithi - 1 + 6) % 30) + 1, profile);
 }
 function bodyLayerBreath(S) {
   const clock = bodyClock.value, side = sideOf(S.f[clock]);
@@ -1109,6 +1131,11 @@ function bodyLayerLunar(tithi) {
      </g>`;
   }).join('') + '<text class="anat-phase-label" x="170" y="10" text-anchor="middle" fill="#f7edff">15–16 · crown</text>';
   const [x,y] = anatomicalSite(site,side), color = phases.find(p=>p.name===phase).color;
+  const poison = poisonBodyReading(tithi,profile);
+  if (poison) {
+    const [qx,qy] = anatomicalSite(poison.site,poison.side);
+    layer.insertAdjacentHTML('beforeend',`<g class="poison-hand"><circle cx="${qx}" cy="${qy}" r="8" fill="none" stroke="#ff6b8a" stroke-width="2" stroke-dasharray="3 2"/><circle cx="${qx}" cy="${qy}" r="2.6" fill="#ff6b8a"/><text class="anat-phase-label" x="${qx + (poison.side === 'L' ? 11 : -11)}" y="${qy - 8}" text-anchor="${poison.side === 'L' ? 'start' : 'end'}" fill="#ff8fa6">viṣa</text></g>`);
+  }
   layer.insertAdjacentHTML('beforeend',`<g data-current-site="${site.position}" data-tithi="${tithi}" data-x="${x}" data-y="${y}"><circle cx="${x}" cy="${y}" r="11" fill="${color}" opacity=".3"/><circle cx="${x}" cy="${y}" r="5.3" fill="${color}" stroke="#fff6dc" stroke-width="1.4"/></g>`);
   if (linked && !nyasaMotion.matches && prior && Math.abs(tithi - Number(prior.dataset.tithi)) === 1) {
     layer.lastElementChild.animate([
@@ -1117,7 +1144,107 @@ function bodyLayerLunar(tithi) {
     ], {duration:420,easing:'ease-out'});
   }
   const siteSide = site.paired ? (side === 'R' ? ' · right side' : ' · left side') : ' · shared site';
-  readout.innerHTML = `<h3>${esc(site.term)}</h3><p>${esc(site.gloss+siteSide)} · site ${site.position} of 15</p><p><strong>${linked ? 'Preview tithi' : 'Tithi'} ${tithi} of 30</strong> · ${phase === 'śukla' ? 'waxing, toe → crown' : 'waning, crown → opposite toe'}</p><p>Gold ascends. The dashed violet path descends. The two meet at the crown on days 15 and 16.</p><p class="body-source">Tantrarāja 26.57–62 and Manoramā · Atlas NK-13, reading R1.</p>`;
+  readout.innerHTML = `<h3>${esc(site.term)}</h3><p>${esc(site.gloss+siteSide)} · site ${site.position} of 15</p><p><strong>${linked ? 'Preview tithi' : 'Tithi'} ${tithi} of 30</strong> · ${phase === 'śukla' ? 'waxing, toe → crown' : 'waning, crown → opposite toe'}</p><p>Gold ascends. The dashed violet path descends. The two meet at the crown on days 15 and 16.</p><p class="body-source">Tantrarāja 26.57–62 and Manoramā · Atlas NK-13, reading R1.</p>${poisonReadout(tithi, profile)}`;
+}
+function poisonReadout(tithi, profile) {
+  const q = poisonBodyReading(tithi, profile);
+  if (!q) return '';
+  const qSide = q.site.paired ? (q.side === 'R' ? 'right ' : 'left ') : '';
+  return `<h3 style="color:#ff8fa6">Poison hand · ${esc(q.site.term)}</h3>
+  <p>${esc(qSide + q.site.gloss)} · 6 steps ahead of the nectar site on the same 30-step loop (dashed pink ring).</p>
+  <p><strong>Stated:</strong> Īśānaśivagurudevapaddhati 39.153, "the 7th site from the nectar is the poison kalā" (counting the nectar site as 1st); a bite there is incurable (39.155). Tantrarāja 30.14–17 with Manoramā spells the poison loop: for a man it starts on bright day 1 at the right heart, climbs to the crown, goes down the whole left side, then up the right toe to the navel. Women swap sides. TR uses it to time effigy-piercing.</p>
+  <p><strong>Our reading:</strong> that the two loops run on this same 15-site list, so poison = nectar + 6 of 30 (a fifth of a turn, not a half-turn). The sites TR 30 names (heart, crown, toe, navel) all fall where this rule puts them.</p>
+  <p><strong>Also stated, not drawn:</strong> every body walk found (Īśānaśiva 39.152, TR 26, Pañcasāyaka, Smaradīpikā, Garuḍa P. 1.178, an anthology verse) goes up the body in the bright half. Īśānaśiva's site list is the same as TR's. Jñānārṇava 15 (in Tattvacintāmaṇi) lays the n-th Nityā on the n-th site on tithi n, with the 16th, Śrīvidyā, on the head every day.</p>`;
+}
+/* ---- Three stated body layers (14 Dec finds). Each readout separates what the text states from our reading. ---- */
+const NITYA_NAMES = ['Kāmeśvarī','Bhagamālinī','Nityaklinnā','Bheruṇḍā','Vahnivāsinī','Mahāvajreśvarī','Śivadūtī','Tvaritā','Kulasundarī','Nityā','Nīlapatākinī','Vijayā','Sarvamaṅgalā','Jvālāmālinī','Vicitrā (Citrā)'];
+/* Tattvacintāmaṇi ch.15 (Muktabodha M00087) vv. 319-352, quoting Jñānārṇava 15: [term, gloss, [x,y] for the right side, paired, verse, sure]. */
+const TC_SITES = [
+ ['pādāṅguṣṭha','big toe',[143,572],true,'v.323',true],
+ ['dakṣa-gulpha','right ankle',[152,535],true,'v.323+',true],
+ ['tanu','"the body" as printed; exact place unclear',[158,222],false,'v.333',false],
+ ['yoni','genitals',[170,305],false,'v.336',true],
+ ['nābhi','navel',[170,251],false,'v.337',true],
+ ['kuca','breast',[143,182],true,'v.338',true],
+ ['hṛd','heart',[170,186],false,'v.339',true],
+ ['kaṇṭha','throat',[170,115],false,'v.340',true],
+ ['gala (parito)','all round the neck',[170,106],false,'v.341',true],
+ ['adhara','lower lip',[170,86],false,'v.342',true],
+ ['daṇḍa','"the staff"; place unclear (nose ridge?)',[170,68],false,'v.344',false],
+ ['śruti','ear',[139,65],true,'v.345',true],
+ ['netra','eye',[156,56],true,'v.346',true],
+ ['kapāla dakṣiṇa','right side of the skull',[147,33],true,'v.349',true],
+ ['brahmarandhra','crown aperture',[170,17],false,'v.350',true]];
+function bodyLayerNitya(tithi) {
+  const layer = bodyById('nitya-overlay'), readout = bodyById('nitya-readout');
+  if (!Number.isInteger(tithi) || tithi < 1 || tithi > 30) { layer.replaceChildren(); readout.textContent = 'No tithi for the current sample.'; return; }
+  const bright = tithi <= 15, n = bright ? tithi : 31 - tithi, side = bright ? 'R' : 'L', col = '#8fe3b0';
+  const pt = ([, , [x, y], paired]) => [paired && side === 'L' ? 340 - x : x, y];
+  let g = `<ellipse cx="170" cy="36" rx="30" ry="24" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 3" opacity=".85"/><text class="anat-phase-label" x="204" y="20" fill="${col}">16 · Śrīvidyā, every day</text>`;
+  TC_SITES.forEach((s, i) => { const [x, y] = pt(s), cur = i + 1 === n;
+    if (i === 8) g += `<ellipse cx="${x}" cy="${y}" rx="17" ry="5" fill="none" stroke="${col}" stroke-width="${cur ? 2 : 1}" opacity="${cur ? 1 : .5}"/>`;
+    g += `<circle cx="${x}" cy="${y}" r="${cur ? 6 : 3}" fill="${s[5] ? col : 'none'}" stroke="${col}" stroke-width="1.4" ${s[5] ? '' : 'stroke-dasharray="2 2"'} opacity="${cur ? 1 : .55}"/>`;
+    if (cur) g += `<text class="anat-phase-label" x="${x + (x <= 170 ? -10 : 10)}" y="${y - 6}" text-anchor="${x <= 170 ? 'end' : 'start'}" fill="${col}">${n} · ${esc(NITYA_NAMES[n - 1])}</text>`; });
+  layer.innerHTML = g;
+  const s = TC_SITES[n - 1];
+  readout.innerHTML = `<h3 style="color:${col}">Nityā ${n} · ${esc(NITYA_NAMES[n - 1])} on the ${esc(s[1])}</h3>
+  <p>${bright ? 'Bright half, right side' : 'Dark half, left side'} · site ${n} of 15 · Śrīvidyā (the 16th) on the head every day (dashed ring).</p>
+  <p><strong>Stated:</strong> Tattvacintāmaṇi ch.15 vv. 319-352, quoting Jñānārṇava 15. On tithi n the n-th Nityā's mantra, with the n-th vowel put first, is laid on site n, climbing from the big toe to the brahmarandhra (${esc(s[4])} for this site). "In the bright half lay them on the right, in the dark half on the left, in order" (v.351). "Lay Śrīvidyā on the head; she goes through all fifteen tithis" (v.352).</p>
+  <p><strong>Our reading:</strong> which Nityā falls on a dark-half tithi. v.351 gives only the side; we run the dark half back down (dark day 1 = Vicitrā … new moon = Kāmeśvarī), the same reversed order this clock's Nityā ring uses. Site 3 (tanu, "body") and site 11 (daṇḍa, "staff") are placed by guess (hollow dots). Note this list mixes the tantric sites (yoni, navel, heart) with kāma ones (lip, ear, eye).</p>
+  <p class="body-source">Muktabodha M00087 (IAST e-text), ch.15 vv. 319-352 with commentary.</p>`;
+}
+const VOWELS16 = ['a','ā','i','ī','u','ū','ṛ','ṝ','ḷ','ḹ','e','ai','o','au','aṃ','aḥ'];
+function bodyLayerVowel(tithi) {
+  const layer = bodyById('vowel-overlay'), readout = bodyById('vowel-readout');
+  const r = lunarBodyReading(tithi, bodyRoute.value);
+  if (!r) { layer.replaceChildren(); readout.textContent = 'No tithi for the current sample.'; return; }
+  const start = r.site.position - 1, step = r.phase === 'śukla' ? 1 : -1, col = '#ffd27a';
+  let g = '', wrapped = 0;
+  VOWELS16.forEach((v, k) => { const raw = start + step * k, idx = k === 15 ? start : ((raw % 15) + 15) % 15, wrap = k < 15 && (raw > 14 || raw < 0);
+    if (wrap) wrapped++;
+    const [x, y] = anatomicalSite(BODY_DATA.sites[idx], r.side), dx = k === 15 ? (x <= 170 ? -12 : 12) : (x <= 170 ? -7 : 7), dy = k === 15 ? 9 : 0;
+    g += `<circle cx="${x}" cy="${y}" r="${k === 0 ? 5 : 2.4}" fill="${col}" opacity="${wrap ? .45 : 1}"/><text class="anat-phase-label" x="${x + dx}" y="${y + 4 + dy}" text-anchor="${x <= 170 ? 'end' : 'start'}" fill="${col}" opacity="${wrap ? .6 : 1}">${k + 1}·${v}</text>`; });
+  layer.innerHTML = g;
+  const sideTxt = r.site.paired ? (r.side === 'R' ? 'right ' : 'left ') : '';
+  readout.innerHTML = `<h3 style="color:${col}">Vowel forms start on the ${esc(sideTxt + r.site.gloss)}</h3>
+  <p>Tithi ${tithi} · form 1 (kūṭa + a) on today's nectar site, then one site ${step > 0 ? 'up' : 'down'} per vowel; form 16 (kūṭa + aḥ) goes back on the start site.${wrapped ? ` ${wrapped} form${wrapped > 1 ? 's' : ''} pass the end of the body (faded).` : ''}</p>
+  <p><strong>Stated:</strong> Tantrarāja 26.55-62 with Manoramā (Amṛteśvarī vidyā). Its 3 kūṭas are said in all 6 orders; each kūṭa is joined with each of the 16 vowels (48 forms). The forms go on the 15 amṛtakalā sites (the Lunar route list), starting where today's nectar kalā sits; up in the bright half, down in the dark; men right, women left, sides swap in the dark half.</p>
+  <p><strong>Our reading:</strong> what happens when the 15 forms run past the crown or the toe. We wrap round to the other end of the same side (faded labels). The text does not say.</p>
+  <p class="body-source">TR 26.55-62 + Manoramā · mantra_forms01 (amrtesvari_layout).</p>`;
+}
+/* Kāma candrakalā lists: [term, gloss, [x,y] right side, paired]. */
+const KAMA_LISTS = {
+ pcs: {name: 'Pañcasāyaka 1.11', sites: [
+  ['aṅguṣṭha','big toe',[143,572],true],['caraṇa','foot',[145,548],true],['nitamba','hips',[131,298],true],['jānu','knees',[148,404],true],
+  ['jaṅghā','shanks',[144,470],true],['nābhi','navel',[170,251],false],['vakṣas','chest',[170,164],false],['kakṣa','armpits',[127,140],true],
+  ['kaṇṭha','throat',[170,115],false],['kapola','cheek',[156,73],true],['adhara','lip',[170,86],false],['netra','eye',[156,56],true],
+  ['karṇa','ears',[139,65],true],['lalāṭa','forehead',[170,40],false],['mauli','crown',[170,21],false]]},
+ smd: {name: 'Smaradīpikā 60-61', sites: [
+  ['aṅguṣṭha','big toe',[143,572],true],['caraṇa','foot',[145,548],true],['gulpha','ankle',[152,535],true],['bhaga','genitals',[170,305],false],
+  ['nābhi','navel',[170,251],false],['kuca','breast',[143,182],true],['hṛd','heart',[170,186],false],['kakṣa','armpit',[127,140],true],
+  ['kaṇṭha','throat',[170,115],false],['adhara','lip',[170,86],false],['netra','eye',[156,56],true],['kapola','cheek',[156,73],true],
+  ['śruti','ear',[139,65],true],['śīrṣa','head',[170,30],false],['sarvaśarīra','the whole body',null,false]]}};
+function bodyLayerKama(tithi) {
+  const layer = bodyById('kama-overlay'), readout = bodyById('kama-readout');
+  if (!Number.isInteger(tithi) || tithi < 1 || tithi > 30) { layer.replaceChildren(); readout.textContent = 'No tithi for the current sample.'; return; }
+  const L = KAMA_LISTS[bodyKama.value], profile = bodyRoute.value, bright = tithi <= 15;
+  const idx = bright ? tithi - 1 : 30 - tithi, side = BODY_DATA.sides[profile + '/' + (bright ? 'śukla' : 'kṛṣṇa')], col = '#ff9ad5';
+  const pt = s => s[2] ? [s[3] && side === 'L' ? 340 - s[2][0] : s[2][0], s[2][1]] : null;
+  const pts = L.sites.map(pt).filter(Boolean);
+  let g = `<path class="anat-route" d="M${pts.map(p => p.join(',')).join(' L')}" stroke="${col}" stroke-dasharray="1 3" opacity=".6"/>`;
+  L.sites.forEach((s, i) => { const p = pt(s), cur = i === idx;
+    if (!p) { g += `<ellipse cx="170" cy="295" rx="150" ry="290" fill="none" stroke="${col}" stroke-width="${cur ? 3 : 1}" stroke-dasharray="6 4" opacity="${cur ? .9 : .25}"/>`; return; }
+    g += `<circle cx="${p[0]}" cy="${p[1]}" r="${cur ? 6 : 2.6}" fill="${col}" opacity="${cur ? 1 : .55}"/>`;
+    if (cur) g += `<text class="anat-phase-label" x="${p[0] + (p[0] <= 170 ? -10 : 10)}" y="${p[1] + 15}" text-anchor="${p[0] <= 170 ? 'end' : 'start'}" fill="${col}">${esc(s[1])}</text>`; });
+  layer.innerHTML = g;
+  const s = L.sites[idx], sideTxt = s[3] ? (side === 'R' ? 'right ' : 'left ') : '';
+  const src = bodyKama.value === 'pcs'
+    ? `<p><strong>Stated:</strong> Pañcasāyaka 1.11 (Jyotirīśvara): "the Moon's kalā is said to move up and down through the two fortnights" on women's big toe, foot, hips, knees, shanks, navel, chest, armpits, throat, cheek, lip, eyes, ears, forehead and crown. 1.12 gives a second, longer list from the hair-parting down to the toe (not drawn).</p>
+  <p><strong>Our reading:</strong> the verse speaks of women only and names no side; the side shown follows the Man/Woman setting and the Smaradīpikā rule. One site per tithi, up in the bright half and back down in the dark, as in the other walks.</p>`
+    : `<p><strong>Stated:</strong> Smaradīpikā 60-61 (Mīnanātha): "Kāma dwells by the order of the tithis" in the big toe, foot, ankle, genitals, navel, breast, heart, armpit, throat, lip, eye, cheek, ear, head and, last, the whole body. "On the right for a man, on the left for a woman; reversed in the dark and bright halves. Upward from pratipad, and downward in the dark half."</p>
+  <p><strong>Our reading:</strong> the 15th item, the whole body, falls on full moon (and the first dark day on the way down); drawn as the dashed outline. The text has 15 items, so "the whole body" is the 15th place, not a 16th. Smaradīpikā 65 repeats Pañcasāyaka's list.</p>`;
+  readout.innerHTML = `<h3 style="color:${col}">${esc(L.name)} · ${esc(sideTxt + s[1])}</h3><p>Tithi ${tithi} · site ${idx + 1} of 15 · ${bright ? 'bright half, going up' : 'dark half, coming down'}${bodyKama.value === 'pcs' && profile === 'man' ? ' · this text describes women; showing it for a man is our extension' : ''}.</p>${src}
+  <p class="body-source">GRETIL e-texts of Pañcasāyaka and Smaradīpikā · moonwalk01.</p>`;
 }
 let marmaRenderKey = '';
 function bodyLayerMarma() {
@@ -1287,12 +1414,15 @@ function playNyasa() {
 }
 function renderAnatomy(S) {
   const tithi = lunarDisplayTithi(S.f.tithi);
-  const key = [[...activeBodyLayers].join(','),bodyClock.value,bodyRoute.value,bodyMarma.value,S.f[bodyClock.value],tithi].join('|');
+  const key = [[...activeBodyLayers].join(','),bodyClock.value,bodyRoute.value,bodyMarma.value,bodyKama.value,S.f[bodyClock.value],tithi].join('|');
   if (key === bodyRenderKey) return;
   bodyRenderKey = key;
   if (activeBodyLayers.has('breath')) bodyLayerBreath(S);
   if (activeBodyLayers.has('lunar')) bodyLayerLunar(tithi);
   if (activeBodyLayers.has('marma')) bodyLayerMarma();
+  if (activeBodyLayers.has('nitya')) bodyLayerNitya(tithi);
+  if (activeBodyLayers.has('vowel')) bodyLayerVowel(tithi);
+  if (activeBodyLayers.has('kama')) bodyLayerKama(tithi);
   renderNyasaLunarComparison(tithi);
 }
 function showBodyLayer(mode) {
@@ -1305,7 +1435,8 @@ function showBodyLayer(mode) {
     bodyById(name+'-readout').hidden = !visible;
   }
   bodyById('body-clock-setting').hidden = !activeBodyLayers.has('breath');
-  bodyById('body-route-setting').hidden = !activeBodyLayers.has('lunar');
+  bodyById('body-route-setting').hidden = !['lunar','vowel','kama'].some(m => activeBodyLayers.has(m));
+  bodyById('body-kama-setting').hidden = !activeBodyLayers.has('kama');
   bodyById('body-region-setting').hidden = !activeBodyLayers.has('marma');
   bodyById('body-nyasa-setting').hidden = !activeBodyLayers.has('nyasa');
   if (mode === 'nyasa') {
@@ -1330,7 +1461,7 @@ function showInstrumentView(view) {
   render(true);
 }
 for (const mode of BODY_MODES) bodyById('anatomy-'+mode).onclick = () => showBodyLayer(mode);
-for (const input of [bodyClock,bodyRoute,bodyMarma]) input.onchange = () => render(true);
+for (const input of [bodyClock,bodyRoute,bodyMarma,bodyKama]) input.onchange = () => render(true);
 showNyasaBands();
 nyasaOrder.onchange = () => {
   const wasPlaying = nyasaTimer !== null;
