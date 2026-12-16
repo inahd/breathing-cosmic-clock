@@ -298,6 +298,7 @@ button:disabled{opacity:.5;cursor:default}
       <button role="tab" id="t-read" aria-selected="false">Reading</button>
       <button role="tab" id="t-sci" aria-selected="false">Sciences</button>
       <button role="tab" id="t-natal" aria-selected="false">Natal</button>
+      <button role="tab" id="t-med" aria-selected="false">Body &amp; medicine</button>
     </div>
 
     <div class="pane" id="p-ring" hidden><div id="ringinfo"></div></div>
@@ -369,6 +370,15 @@ button:disabled{opacity:.5;cursor:default}
         <span id="natal-status" style="color:var(--mute);font-size:14px"></span>
       </div>
       <div id="natal"></div>
+    </div>
+
+    <div class="pane" id="p-med" hidden>
+      <h2>Body and medicine: the chart on the body, beside the clock's body walks</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-size:14px">
+        <label><input type="checkbox" id="med-dir"> show the two directions (signs go down, the Moon walk climbs)</label>
+        <label><input type="checkbox" id="med-natal"> birth chart on the body (local natal file)</label>
+      </div>
+      <div id="med"></div>
     </div>
     <div class="pane" id="p-read" hidden>
       <h2>Full reading at this moment</h2><div class="kv" id="kv"></div>
@@ -1312,6 +1322,110 @@ document.getElementById('natal-marks').checked = NATAL_MARKS;
 document.getElementById('natal-marks').onchange = ev => { NATAL_MARKS = ev.target.checked; try { localStorage.setItem('bcc-natal-marks', NATAL_MARKS ? 'on' : 'off'); } catch (e) {} render(true); };
 document.getElementById('natal-forget').onclick = () => { NATAL = null; try { localStorage.removeItem('bcc-natal'); } catch (e) {} render(true); };
 
+
+const MED_BODY_SVG = "<path d=\"M132 122 C117 122 109 129 101 145 C91 165 88 190 82 216 C72 242 62 269 58 294 L48 306 C43 311 40 321 36 329 C34 334 39 337 42 332 L49 322 L42 342 C40 348 45 351 48 346 L54 332 L49 351 C48 356 54 358 56 353 L62 334 L59 351 C58 356 64 357 66 352 L71 329 C75 322 75 314 75 305 C84 284 97 259 104 233 C112 210 114 187 120 175 L131 158Z\"/><path d=\"M132 122 C117 122 109 129 101 145 C91 165 88 190 82 216 C72 242 62 269 58 294 L48 306 C43 311 40 321 36 329 C34 334 39 337 42 332 L49 322 L42 342 C40 348 45 351 48 346 L54 332 L49 351 C48 356 54 358 56 353 L62 334 L59 351 C58 356 64 357 66 352 L71 329 C75 322 75 314 75 305 C84 284 97 259 104 233 C112 210 114 187 120 175 L131 158Z\" transform=\"translate(340 0) scale(-1 1)\"/><path d=\"M122 285 C119 313 125 340 131 372 C134 387 136 398 135 411 C131 432 136 456 140 477 L145 527 C145 540 143 548 135 555 L125 564 C119 571 124 575 135 575 L153 575 Q163 574 165 566 L165 537 C166 510 172 477 169 456 C167 435 162 423 163 410 C164 391 169 371 170 352 L170 317Z\"/><path d=\"M122 285 C119 313 125 340 131 372 C134 387 136 398 135 411 C131 432 136 456 140 477 L145 527 C145 540 143 548 135 555 L125 564 C119 571 124 575 135 575 L153 575 Q163 574 165 566 L165 537 C166 510 172 477 169 456 C167 435 162 423 163 410 C164 391 169 371 170 352 L170 317Z\" transform=\"translate(340 0) scale(-1 1)\"/><path d=\"M152 89 C153 105 146 111 130 119 C120 125 119 141 122 161 C127 177 129 191 128 209 C127 236 114 263 120 292 C123 313 143 327 157 328 L170 335 L183 328 C197 327 217 313 220 292 C226 263 213 236 212 209 C211 191 213 177 218 161 C221 141 220 125 210 119 C194 111 187 105 188 89Z\"/><path d=\"M142 58 C133 49 132 66 140 73 L145 75 Q147 96 158 102 Q170 109 182 102 Q193 96 195 75 L200 73 C208 66 207 49 198 58 L198 43 C198 13 142 13 142 43Z\"/>";
+/* ---------------- body and medicine (what the texts say; not health advice) ---------------- */
+let MED_DIR = false, MED_NATAL = true, MED_KEY = '';
+try { MED_DIR = localStorage.getItem('bcc-med-dir') === 'on'; MED_NATAL = localStorage.getItem('bcc-med-natal') !== 'off'; } catch (e) {}
+// 12 sign bands of the time-body, head to feet, Aries first (BJ 1.4 = BPHS 4.4-5 = JP 1.8 = PD 1.4 = TR 31.12). y-ranges are body landmarks on this figure (our drawing).
+const MED_BANDS = [['head', 12, 62], ['face', 62, 108], ['chest (BPHS: arms)', 108, 165], ['heart', 165, 205], ['belly', 205, 245], ['waist, hips', 245, 275],
+  ['bladder', 275, 298], ['genitals', 298, 330], ['thighs', 330, 392], ['knees', 392, 418], ['shanks', 418, 530], ['feet', 530, 578]];
+// BJ 5.24 = BPHS 12.12-14: the rising decan picks the body third; house 1 and 7 on the midline, houses 2-6 on the body's right, 12-8 on its left.
+const MED_DEC = [
+  {name: 'head', mid: [['head', 170, 24], ['mouth', 170, 87]], pairs: [['eye', 154, 55, 186, 55], ['ear', 139, 63, 201, 63], ['nostril', 164, 71, 176, 71], ['cheek', 151, 77, 189, 77], ['jaw', 156, 94, 184, 94]]},
+  {name: 'neck to navel', mid: [['throat', 170, 110], ['navel', 170, 251]], pairs: [['shoulder', 128, 124, 212, 124], ['arm', 100, 175, 240, 175], ['flank', 132, 205, 208, 205], ['heart side', 157, 186, 183, 186], ['belly', 155, 226, 185, 226]]},
+  {name: 'lower body', mid: [['bladder', 170, 284], ['feet', 170, 588]], pairs: [['penis / anus', 163, 303, 177, 303], ['testicle', 160, 317, 180, 317], ['thigh', 148, 360, 192, 360], ['knee', 148, 404, 192, 404], ['shank', 143, 470, 197, 470]]}];
+const MED_SITE = (dec, house) => { const D = MED_DEC[dec];
+  if (house === 1) return {lab: D.mid[0][0], x: D.mid[0][1], y: D.mid[0][2]};
+  if (house === 7) return {lab: D.mid[1][0], x: D.mid[1][1], y: D.mid[1][2]};
+  const right = house <= 6, p = D.pairs[right ? house - 2 : 12 - house];
+  return {lab: (right ? 'right ' : 'left ') + p[0], x: right ? p[1] : p[3], y: right ? p[2] : p[4]}; };
+const MED_PLANETS = [ // doṣa: BJ 2.8-11 = BPHS 3.23-30 = JP 2.53-59; tissue: BJ 2.11 = BPHS 3.31; illness list: Phaladīpikā 14.2-9; wound site: BPHS 17.4-5
+  ['Sun', 'pitta', 'bone', 'heart and belly, eyes, skin, bones, fever', 'head'],
+  ['Moon', 'vāta + kapha', 'blood', 'kapha, diarrhoea, weak digestion, blood, cold fever', 'face, throat'],
+  ['Mars', 'pitta', 'marrow', 'thirst, blood, pitta fever, eyes, marrow, upper body', 'navel'],
+  ['Mercury', 'all three', 'skin', 'eyes, throat, nose, mixed fever, skin', 'navel'],
+  ['Jupiter', 'kapha', 'fat', 'abdominal lump, intestines, ears', 'nose'],
+  ['Venus', 'kapha + vāta', 'semen', 'eyes, urinary disease, genitals, semen', 'eyes, feet'],
+  ['Saturn', 'vāta', 'sinew', 'vāta-kapha, feet, belly, flanks, heart', 'belly'],
+  ['Rāhu', 'vāta (BPHS 3.30)', '—', 'heart heat, skin disease, poison, feet', 'belly']];
+const MED_SIGN_DOSA = ['pitta', 'vāta', 'mixed', 'kapha']; // BPHS 4.6, repeating by element
+const MED_MAL = new Set(['Sun', 'Mars', 'Saturn', 'Rāhu', 'Ketu']);
+const medSignOf = v => typeof v === 'number' ? Math.floor(((v % 360) + 360) % 360 / 30) : K.RASI.indexOf(v);
+const medSiteXY = s => { const r = s < 15, k = r ? s : 29 - s, [x, y] = BODY_SITES[k]; return [r ? x : 340 - x, y]; };
+function medNatal() {
+  if (!NATAL || !NATAL.atoms || NATAL.atoms.lagna_sid == null) return null;
+  const A = NATAL.atoms, L = medSignOf(A.lagna_sid), dec = Math.min(2, Math.floor((A.lagna_sid % 30) / 10));
+  const P = {Sun: A.sun_sid, Moon: A.moon_sid}; if (NATAL.planets) for (const k in NATAL.planets) P[k] = NATAL.planets[k];
+  const sg = {}; for (const k in P) { const s = medSignOf(P[k]); if (s >= 0) sg[k] = s; }
+  const waning = A.tithi > 15, mal = k => MED_MAL.has(k) || (k === 'Moon' && waning) || (k === 'Mercury' && [...MED_MAL].some(m => sg[m] === sg.Mercury));
+  const pl = Object.keys(sg).map(k => { const h = (sg[k] - L + 12) % 12 + 1; return {k, h, site: MED_SITE(dec, h), band: h - 1, mal: mal(k)}; });
+  return {L, dec, pl, full: !!NATAL.planets};
+}
+function drawMed(S) {
+  const f = S.f, D = S.day, step = (+f.tithi - 1 + 30) % 30, poison = (step + 6) % 30, third = Math.min(2, Math.floor(D.f * 3));
+  const sunS = Math.floor(S.c.sun / 30) % 12, moonS = Math.floor(S.c.moon / 30) % 12, lagS = K.RASI.indexOf(f.kc_lagna);
+  const s6 = Math.floor(((sunS - 9 + 12) % 12) / 2), RT = SCI_RTU[s6];
+  const DS = ['vāta', 'pitta', 'kapha'].map(d => [d, SCI_DOSA_YEAR[d].indexOf(s6)]).filter(x => x[1] >= 0).map(([d, k]) => `${d} ${['builds up', 'flares', 'settles'][k]}`);
+  const N = MED_NATAL ? medNatal() : null;
+  const key = [step, third, D.part, sunS, moonS, lagS, s6, MED_DIR, MED_NATAL, NATAL ? NATAL.birth_local : ''].join('|');
+  if (key === MED_KEY) return; MED_KEY = key;
+  const [nx, ny] = medSiteXY(step), [px, py] = medSiteXY(poison), bright = step < 15;
+  // ---- figure ----
+  let svg = `<svg viewBox="0 0 495 600" style="width:100%;max-width:495px;display:block;margin:auto" role="img" aria-label="Body with the twelve sign bands, the Moon walk site and the poison site">
+  <defs><linearGradient id="med-fill" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#45617a"/><stop offset=".53" stop-color="#263b57"/><stop offset="1" stop-color="#182a43"/></linearGradient>
+  <marker id="med-ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8c27a"/></marker></defs>`;
+  svg += `<g style="fill:url(#med-fill);stroke:#b6c4de;stroke-width:1.4">${MED_BODY_SVG}</g>`;
+  MED_BANDS.forEach(([lab, y0, y1], k) => { const hi = k === sunS || k === moonS || k === lagS;
+    svg += `<rect x="30" y="${y0}" width="290" height="${y1 - y0}" fill="${hi ? '#e8c27a' : (k % 2 ? '#2a3a5c' : '#1d2a45')}" fill-opacity="${hi ? .14 : .08}" stroke="${hi ? '#e8c27a' : '#3a4a6c'}" stroke-width="${hi ? 1.2 : .5}"/>
+    <text x="326" y="${(y0 + y1) / 2 + 4}" font-size="11" fill="${hi ? '#f3e2b8' : '#9aa6c4'}">${esc(K.RASI[k])} · ${esc(lab)}${k === sunS ? ' ☉' : ''}${k === moonS ? ' ☽' : ''}${k === lagS ? ' L' : ''}</text>`; });
+  if (MED_DIR) {
+    svg += `<line x1="322" y1="16" x2="322" y2="574" stroke="#e8c27a" stroke-width="2" marker-end="url(#med-ah)"/>
+    <line x1="22" y1="${bright ? 574 : 16}" x2="22" y2="${bright ? 16 : 574}" stroke="#9fc3ff" stroke-width="2" marker-end="url(#med-ah)"/>
+    <text x="14" y="300" font-size="11" fill="#9fc3ff" transform="rotate(-90 14 300)">Moon walk ${bright ? 'climbs (bright half)' : 'comes down (dark half)'}</text>`;
+  }
+  if (N) N.pl.forEach(p => { svg += `<circle cx="${p.site.x}" cy="${p.site.y}" r="4.5" fill="${p.mal ? '#ff8f8f' : '#9fd3a8'}" stroke="#ff8fd0" stroke-width="1.5"><title>birth ${esc(p.k)}: house ${p.h}, ${esc(p.site.lab)}</title></circle>`; });
+  svg += `<circle cx="${nx}" cy="${ny}" r="8" fill="#9fc3ff" stroke="#fff" stroke-width="1.5"/><text x="${nx}" y="${ny + 20}" font-size="11" text-anchor="middle" fill="#cfe0ff">nectar</text>
+  <circle cx="${px}" cy="${py}" r="8" fill="#b07ae8" stroke="#fff" stroke-width="1.5"/><text x="${px}" y="${py + 20}" font-size="11" text-anchor="middle" fill="#e0c8ff">poison</text>
+  <text x="235" y="597" font-size="9.5" text-anchor="middle" fill="#7f8aa8">front view · the body's right is on your left · band sizes drawn by us, not the texts</text></svg>`;
+  const col = l => /^stated/.test(l) && !/our reading/.test(l) ? '#9fd3a8' : '#e8c27a';
+  const row = (what, now, lab, src) => `<tr><td>${esc(what)}</td><td>${esc(now)}</td><td><span style="color:${col(lab)}">${esc(lab)}</span><br><span style="color:var(--mute);font-size:13px">${esc(src)}</span></td></tr>`;
+  const R = [
+    row('Moon walk (nectar site)', natWalk(step) + ` (tithi ${f.tithi}, ${bright ? 'climbing' : 'coming down'})`, 'stated', 'Īśānaśivagurudevapaddhati 39.152; TR 26.59-61'),
+    row('poison site', natWalk(poison) + ' (nectar + 6 steps on the 30-step loop)', 'stated', 'Īśānaśivagurudevapaddhati 39.153; TR 31.14-18'),
+    row('doṣa, part of the day', `${natThird[third]} (${['first', 'middle', 'last'][third]} third of the ${D.part})`, 'stated order; equal thirds = our reading', 'Aṣṭāṅgahṛdaya Sū. 1.8'),
+    row('doṣa, season', `${RT[0]}: ${DS.join(' · ')}`, 'stated; solar months by the Sun\'s sign = our reading', 'Aṣṭāṅgahṛdaya Sū. 12.24-25, 3.1-7'),
+    row('Sun on the time-body', `${K.RASI[sunS]} = ${MED_BANDS[sunS][0]} (sign doṣa ${MED_SIGN_DOSA[sunS % 4]})`, 'stated', 'BJ 1.4; sign doṣa BPHS 4.6'),
+    row('Moon on the time-body', `${K.RASI[moonS]} = ${MED_BANDS[moonS][0]} (sign doṣa ${MED_SIGN_DOSA[moonS % 4]})`, 'stated', 'BJ 1.4; sign doṣa BPHS 4.6'),
+    lagS >= 0 ? row('rising sign', `${K.RASI[lagS]} = ${MED_BANDS[lagS][0]} on the time-body; for a person born now it would be the head`, 'stated', 'BJ 1.4, 5.23') : '',
+    row('two walks, two directions', `signs run head to feet once a month for the Moon; the Moon walk ${bright ? 'climbs feet to head' : 'comes back down'} now`, 'each stated; the contrast = our reading', 'BJ 1.4 vs ĪŚP 39.152; TR 27.45-47 marmas and TR 16 lotuses also climb')];
+  let nat = '';
+  if (!NATAL) nat = `<p style="font-size:14px;color:var(--mute)">Load a natal file on the Natal tab to see the birth chart on the body.</p>`;
+  else if (!N) nat = MED_NATAL ? `<p style="font-size:14px;color:var(--mute)">This natal file has no rising degree (lagna_sid), so the body-from-lagna layer can't be drawn.</p>` : '';
+  else {
+    const hb = h => K.RASI[(N.L + h - 1) % 12];
+    nat = `<h3 style="margin:12px 0 6px">Your birth chart on the body <span style="font-size:13px;color:var(--mute);font-weight:400">(from your local file; pink rings on the figure)</span></h3>
+    <p style="font-size:14px">Rising degree in the ${['first', 'second', 'third'][N.dec]} third of ${K.RASI[N.L]}, so the houses sit on the <b>${MED_DEC[N.dec].name}</b>: house 1 and 7 on the midline, houses 2 to 6 on the right, 12 to 8 on the left. <span style="color:#9fd3a8;font-size:13px">[stated: BJ 5.24 = BPHS 12.12-14; site positions drawn by us]</span></p>
+    <table class="cmp"><thead><tr><th>birth planet</th><th>house</th><th>decan site (BJ 5.24)</th><th>band from the lagna (BJ 5.23)</th><th>what the rule reads (BJ 5.25)</th></tr></thead><tbody>
+    ${N.pl.sort((a, b) => a.h - b.h).map(p => `<tr><td>${esc(p.k)}</td><td>${p.h}</td><td>${esc(p.site.lab)}</td><td>${esc(MED_BANDS[p.band][0])}</td><td>${p.mal ? 'malefic: a scar site in the rule' : 'benefic: a mark or mole site in the rule'}</td></tr>`).join('')}</tbody></table>
+    ${N.full ? '' : `<p style="font-size:13px;color:var(--mute)">Only the Sun and Moon are in this file. Add a "planets" object (name → sidereal longitude) to the natal file to place the others.</p>`}
+    <p style="font-size:14px">Illness houses from the lagna: 6th ${esc(hb(6))} (${MED_BANDS[5][0]} band), 8th ${esc(hb(8))} (${MED_BANDS[7][0]}), 12th ${esc(hb(12))} (${MED_BANDS[11][0]}). <span style="color:#9fd3a8;font-size:13px">[stated: PD 14.1; BJ 5.23]</span> Waning Moon and Mercury with a malefic count as malefics <span style="color:#e8c27a;font-size:13px">[BJ 2.5; "waning" = past full moon is our reading]</span>.</p>`;
+  }
+  document.getElementById('med').innerHTML = `
+  <div style="border:1px solid #e8c27a;border-radius:6px;padding:7px 10px;margin:0 0 10px;font-size:14px;color:#f3e2b8"><b>What the texts say, not health advice.</b> These are rules from jyotiṣa and āyurveda texts. No outcome test has shown that any of them predicts health. Do not use them to judge or treat illness.</div>
+  ${svg}
+  <table class="cmp" style="margin-top:8px"><thead><tr><th>reading</th><th>at this moment</th><th>label · source</th></tr></thead><tbody>${R.join('')}</tbody></table>
+  ${nat}
+  <h3 style="margin:12px 0 6px">Planets, doṣas and tissues</h3>
+  <table class="cmp"><thead><tr><th>planet</th><th>doṣa</th><th>tissue</th><th>illness list</th><th>wound site</th></tr></thead><tbody>${MED_PLANETS.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p style="font-size:13px;color:var(--mute)">Doṣa: BJ 2.8-11 = BPHS 3.23-30 = JP 2.53-59 (all three agree). Tissue: BJ 2.11 = BPHS 3.31 (agree). Illness list: Phaladīpikā 14.2-9. Wound site: BPHS 17.4-5. <span style="color:#e8c27a">The last two columns disagree with each other: on a shuffle test they match no better than chance (3 of 7), and the planet's own signs' body bands fit Phaladīpikā 4 of 7 (p .13) and BPHS 2 of 7 (p .38), so that link is not shown (medical_jyotisa01).</span></p>
+  <details style="margin-top:8px"><summary>Where this comes from</summary><p style="font-size:14px">Sign bands: Bṛhajjātaka 1.4, BPHS 4.4-5 (Gemini = arms, the only variant), Jātakapārijāta 1.8, Phaladīpikā 1.4, Tantrarāja 31.12. Āyurveda's own classics use no planets for constitution (Caraka Vimāna 8.95); they use the birth star (Suśruta Sū. 32.4, Aṣṭāṅgahṛdaya Ni. 1.22) and the messenger's star and tithi (Suśruta Sū. 29.18-19, Caraka Indriya 12.68-69). Notes and tests: atlas-research medical_jyotisa01 and the doc "Medical astrology: the body in the chart and on the clock".</p></details>`;
+}
+document.getElementById('med-dir').checked = MED_DIR;
+document.getElementById('med-dir').onchange = ev => { MED_DIR = ev.target.checked; try { localStorage.setItem('bcc-med-dir', MED_DIR ? 'on' : 'off'); } catch (e) {} render(true); };
+document.getElementById('med-natal').checked = MED_NATAL;
+document.getElementById('med-natal').onchange = ev => { MED_NATAL = ev.target.checked; try { localStorage.setItem('bcc-med-natal', MED_NATAL ? 'on' : 'off'); } catch (e) {} render(true); };
+
 function natalMarks(cx, cy, R, fs) {   // birth Sun, Moon, lagna on the zodiac; birth tithi on the tithi ring (pink)
   const A = NATAL.atoms, col = '#ff8fd0';
   const tick = (lon, r0, r1, lab) => { const a = lonA(lon), [x0, y0] = P(cx, cy, R * r0, a), [x1, y1] = P(cx, cy, R * r1, a), [xt, yt] = P(cx, cy, R * (r1 + .045), a);
@@ -1678,6 +1792,7 @@ function render(force) {
     else if (tab === 'ring') drawRingInfo(S);
     else if (tab === 'sci') drawSciences(S);
     else if (tab === 'natal') drawNatal(S);
+    else if (tab === 'med') drawMed(S);
     else drawKV(S);
     glossify(document.getElementById('p-' + tab));
     drawScrubCursor(); }
@@ -1782,7 +1897,7 @@ document.getElementById('location-form').onsubmit = async (event) => {
   } catch (error) { locStatus.textContent = error.message; }
   finally { loc('run').disabled = false; }
 };
-const TABS = ['ring', 'breath', 'vastu', 'joints', 'coup', 'cmp', 'read', 'sci', 'natal'];
+const TABS = ['ring', 'breath', 'vastu', 'joints', 'coup', 'cmp', 'read', 'sci', 'natal', 'med'];
 document.getElementById('ringsel').onchange = ev => { RINGMODE = ev.target.value; render(true); };
 document.getElementById('seatsel').onchange = ev => { SEATS = ev.target.value; render(true); };
 document.getElementById('bldsel').onchange = ev => { BLD = ev.target.value; render(true); };
