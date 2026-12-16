@@ -355,7 +355,7 @@ button:disabled{opacity:.5;cursor:default}
       <h2>What each Vedic science says at this moment</h2>
       <p style="font-size:15px;margin:0 0 8px">Each line is one science reading the clock. Green = a held text says it (stated). Amber = our reading. The Sun-driven parts give states (body, breath, the king's day); the Moon and star parts time acts. No science here moves another science's clock.</p>
       <div id="sci"></div>
-      <details style="margin-top:12px"><summary>Where this comes from</summary><p>Ledger and checks: atlas-research projects/vedic_sciences01 and vedic_sciences02 (Arthaśāstra shadow rule vs a real gnomon: off by at most about 22 minutes on the Tropic at midsummer; Haṭhayogapradīpikā sittings = the samāna breath clock's four middles). Verses were read in the held texts: Aṣṭāṅgahṛdaya Sū. 1.8, Manu 3.276 and 4.113-114, Arthaśāstra 1.19 and 2.20, Haṭhayogapradīpikā 2.11, 2.48-58, 3.112.</p></details>
+      <details style="margin-top:12px"><summary>Where this comes from</summary><p>Ledger and checks: atlas-research projects/vedic_sciences01, 02 and 03 (Arthaśāstra shadow rule vs a real gnomon: off by at most about 22 minutes on the Tropic at midsummer; Haṭhayogapradīpikā sittings = the samāna breath clock's four middles). Verses were read in the held texts: Aṣṭāṅgahṛdaya Sū. 1.8, Manu 3.276 and 4.113-114, Arthaśāstra 1.19 and 2.20, Haṭhayogapradīpikā 2.11, 2.48-58, 3.112.</p></details>
     </div>
 
     <div class="pane" id="p-read" hidden>
@@ -1041,6 +1041,17 @@ const SCI_SR = [['Ṣaḍjagrāma', [1], 'varṣā'], ['Śuddhakaiśika', [1], '
   ['Gauḍakaiśikamadhyama', [2, 3], null], ['Gauḍapañcama', [2, 3], 'grīṣma'], ['Gauḍakaiśika', [2], 'śiśira'], ['Vesaraṣāḍava', [4], null], ['Boṭṭa', [4], null], ['Mālavapañcama', [4], null],
   ['Madhyamagrāma', [1], 'grīṣma'], ['Mālavakaiśika', [4], 'śiśira'], ['Śuddhaṣāḍava', [1], null], ['Bhinnaṣaḍja', [1], 'hemanta'], ['Bhinnapañcama', [1], 'grīṣma'], ['Ṭakka', [4], 'varṣā'],
   ['Hindolaka', [4], 'vasanta'], ['Śuddhakaiśikamadhyama', [1], null], ['Sauvīra', [4], null], ['Śuddhapañcama', [1], 'grīṣma'], ['Varṇā (Ṭakka bhāṣā)', [4], null]];
+const SCI_TITHI_LORD = ['Brahmā', 'Vidhātṛ', 'Hari', 'Yama', 'the Moon', 'Skanda', 'Śakra', 'the Vasus', 'the Nāgas', 'Dharma', 'Īśa', 'Savitṛ', 'Manmatha', 'Kali', 'the Viśvedevas'];
+const SCI_KARANA = {'Bava': ['Indra', 'good work, moving and fixed, and work for growth'], 'Bālava': ['Brahmā', 'rites of dharma and what helps brahmins'], 'Kaulava': ['Mitra', 'friendship, affection, choosing a partner'],
+  'Taitila': ['Aryaman', 'good fortune, shelter, houses'], 'Gara': ['Bhū (Earth)', 'farming, seed, houses and shelter'], 'Vaṇij': ['Śrī', 'lasting work and trade partnerships'],
+  'Viṣṭi': ['Yama', 'nothing good; succeeds only in harming others, poison and the like'], 'Śakuni': ['Kali', 'tonics, medicine, roots and mantras'],
+  'Catuṣpada': ['Vṛṣa', 'work with cattle; rites for brahmins and ancestors; royal affairs'], 'Nāga': ['the Serpent', 'fixed and harsh work, seizing, ill-fortune rites'], 'Kiṃstughna': ['Māruta (Wind)', 'good work, offerings, nourishment, auspicious rites']};
+const SCI_WED_STARS = [3, 11, 20, 25, 26, 4, 18, 16, 9, 12, 14];
+const SCI_INSTALL_STARS = [11, 20, 25, 3, 16, 13, 26, 4, 21, 7, 14];
+const SCI_TREE_STARS = [11, 20, 25, 3, 16, 13, 26, 4, 18, 15, 7, 21, 0, 12];
+const SCI_SRADDHA_WD = {Su: 'health', Mo: 'good fortune', Ma: 'victory in battle', Me: 'all wishes', Ju: 'the learning one wants', Ve: 'wealth', Sa: 'long life'};
+const SCI_SRADDHA_STAR = ['horses', 'long life', 'heaven', 'offspring', 'brahmanic splendour', 'success in work', 'land', 'prosperity', 'fortune (śrī)', 'all wishes', 'good fortune', 'wealth', 'first place among kin', 'handsome sons', 'success in trade', 'gold', 'friends', 'kingship', 'farming', 'success at sea', 'all wishes', 'all wishes', 'salt', 'health', 'base metals', 'a house', 'cows'];
+const SCI_SRADDHA_TITHI = ['a house and fair wives', 'a daughter who brings blessings', 'all wishes', 'cattle', 'handsome sons', 'winning at dice', 'farming', 'trade', 'cattle', 'horses', 'sons with brahmanic splendour', 'gold and silver', 'good fortune', '', 'all wishes'];
 const SCI_DOSA = [['kapha', 'ujjāyī removes kapha (HYP 2.52)'], ['pitta', 'śītalī removes pitta (HYP 2.58)'], ['vāta', 'sūrya-bhedana removes vāta (HYP 2.50)']];
 const sciMin = hm => { const m = /^(\d\d):(\d\d)/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; };
 function sciIn(win, now) { const m = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(win || ''); if (!m) return false; const a = sciMin(m[1]), b = sciMin(m[2]), n = sciMin(now); return a <= b ? n >= a && n < b : n >= a || n < b; }
@@ -1134,6 +1145,43 @@ function sciRows(S) {
     const hit = SCI_SR.filter(r => r[1].includes(pr) && (!r[2] || r[2] === rt));
     row('Saṅgīta', 'Sun (day watch + season)', `day watch ${pr} of 4 (${rt}): ${hit.length ? hit.map(r => r[0] + (r[2] ? ' (' + r[2] + ')' : '')).join(', ') : 'no grāma-rāga named for this watch and season'}`, 'stated; seasons read by the Sun\'s sign = our reading', 'Saṅgītaratnākara 2.2 (Ānandāśrama 1942, local OCR)');
   } else row('Saṅgīta', 'Sun (night)', 'night: the Saṅgītaratnākara names no grāma-rāga for any watch of the night', 'stated by silence (all its times are day watches)', 'Saṅgītaratnākara 2.2');
+  // ---- round 3 (vedic_sciences03) ----
+  // jyotiṣa: tithi lord + class, karaṇa lord + acts (BS 98-99)
+  const tl = tithi === 30 ? 'the Pitṛs' : SCI_TITHI_LORD[n - 1], tcls = ['pūrṇā (full)', 'nandā (joy)', 'bhadrā (good)', 'vijayā (victory)', 'riktā (empty)'][n % 5];
+  row('Jyotiṣa · tithi', 'Moon (tithi)', `tithi lord ${tl} · class ${tcls}; acts that suit ${tl} (or a star with the same god) suit this tithi`, 'stated', 'Bṛhatsaṃhitā 98.1-3');
+  const KR = SCI_KARANA[f.karana];
+  if (KR) row('Jyotiṣa · karaṇa', 'Moon (half-tithi)', `${f.karana} (lord ${KR[0]}): ${KR[1]}`, 'stated', 'Bṛhatsaṃhitā 99.1-5');
+  const lagS = Math.floor(S.c.lag / 30) % 12, wedStar = SCI_WED_STARS.includes(nk), wedLag = [5, 6, 2].includes(lagS);
+  const wedBar = [yname === 'Vyatīpāta' && 'Vyatīpāta', yname === 'Vaidhṛti' && 'Vaidhṛti', f.karana === 'Viṣṭi' && 'Viṣṭi', [4, 9, 14].includes(n) && 'riktā tithi', ['Pauṣa', 'Caitra'].includes(lunarMonth) && lunarMonth + ' month'].filter(Boolean);
+  row('Jyotiṣa · wedding', 'Moon, star, rising sign', `wedding: star ${wedStar ? 'named' : 'not named'} · rising sign ${K.RASI[lagS]} ${wedLag ? 'named' : 'not named'} · ${wedBar.length ? 'barred: ' + wedBar.join(', ') : 'no bar from yoga, karaṇa, tithi or month'} (planet places not checked here)`, 'stated; month by the new-moon rule = our reading', 'Bṛhatsaṃhitā 99.7-8');
+  if ([7, 4, 13, 21, 26].includes(nk)) row('Jyotiṣa · rites', 'Moon (star)', `a star for piercing the ears (best with Jupiter's sign rising: ${[8, 11].includes(lagS) ? 'yes, now' : 'not now'})`, 'stated', 'Bṛhatsaṃhitā 99.6');
+  // vāstu / temple, trees
+  const instStar = SCI_INSTALL_STARS.includes(nk), fixedLag = [1, 4, 7, 10].includes(lagS);
+  row('Vāstu · temple', 'Sun, Moon, star, week, rising sign', `installing a deity: northern course ${north ? 'yes' : 'no'} · bright half ${dark ? 'no' : 'yes'} · star ${instStar ? 'named' : 'not named'} · fixed sign rising ${fixedLag ? 'yes (' + K.RASI[lagS] + ')' : 'no'} · ${wd === 'Ma' ? 'Tuesday: barred' : 'weekday allowed'}${north && !dark && instStar && fixedLag && wd !== 'Ma' ? ' → all named conditions met (Moon in a Jupiter division and planet places not checked)' : ''}`, 'stated', 'Bṛhatsaṃhitā 59.20-21');
+  row('Vṛkṣāyurveda', 'Moon (star)', `planting trees: ${SCI_TREE_STARS.includes(nk) ? star + ' is one of the stars named' : star + ' is not named'}`, 'stated', 'Bṛhatsaṃhitā 54.31');
+  // kṛṣi: Āṣāḍha rain watches (BS 24-27)
+  const watch = [];
+  if (lunarMonth === 'Āṣāḍha' && dark && nk === 3) watch.push('Rohiṇī-yoga: Moon in Rohiṇī in the dark half of Āṣāḍha; read the year\'s rain from the Moon, wind and clouds');
+  if (lunarMonth === 'Āṣāḍha' && !dark && [14, 19, 20].includes(nk)) watch.push(`Svāti-yoga: Moon in ${star} in the bright half of Āṣāḍha; rain in each third of night or day forecasts the crops`);
+  if (lunarMonth === 'Āṣāḍha' && tithi === 15) watch.push('Āṣāḍha full moon: weigh the seeds today and again tomorrow (heavier = that crop thrives); note the wind at sunset (NE = best)');
+  if (lunarMonth === 'Māgha' && dark && n === 7 && nk === 14) watch.push('Māgha dark 7th with Svāti: snow, strong wind or thunder now = good sign');
+  if (watch.length) row('Kṛṣi · rain watch', 'Moon (lunar month, star)', watch.join(' · '), 'stated; Āṣāḍha by the new-moon rule = our reading', 'Bṛhatsaṃhitā 24.4, 25.1-5, 26.1, 27.1');
+  // dharmaśāstra: kāmya śrāddha fruits (Viṣṇusmṛti 78)
+  const sf = f.abhijit === true || f.abhijit === 'True' ? 'eminence (Abhijit)' : SCI_SRADDHA_STAR[nk];
+  row('Dharmaśāstra · śrāddha', 'week, Moon (star, tithi)', `a śrāddha now brings: ${SCI_SRADDHA_WD[wd]} (weekday) · ${sf} (star)${dark ? ' · ' + (tithi === 30 ? 'all wishes' : n === 14 ? 'only for those killed by weapons' : SCI_SRADDHA_TITHI[n - 1]) + ' (tithi)' : ''}`, 'stated; tithi fruits read for the dark half = our reading', 'Viṣṇusmṛti 78.1-50 (parallel lists Yājñavalkya 1.261-268)');
+  if (s6 === 3 && dark && n === 13) row('Dharmaśāstra · śrāddha', 'Moon + season', `rainy-season dark 13th: the ancestors' song asks for a śrāddha with honey and rice-milk today${nk === 9 ? ', and the Moon is in Maghā (most praised)' : ''}`, 'stated', 'Viṣṇusmṛti 78.52; Yājñavalkya 1.261');
+  // āyurveda: daily and seasonal regimen
+  const nm = (D.nsr - D.ss) / 15, bA = D.nsr - 2 * nm, bB = D.nsr - nm;
+  row('Āyurveda · day', 'Sun (night)', x >= bA && x < bB ? 'brāhma muhūrta now: the time to rise' : `rise in the brāhma muhūrta: ${at(bA)}-${at(bB)}`, 'stated; brāhma muhūrta = the 14th of the night\'s 15 muhūrtas = our reading', 'Aṣṭāṅgahṛdaya Sū. 2.1');
+  row('Āyurveda · season', 'Sun (sign)', `exercise ${[0, 1, 5].includes(s6) ? 'to half strength' : 'lightly'} · day sleep ${s6 === 2 ? 'good (summer)' : 'not advised (raises kapha and pitta)'} · ${{1: 'clear the kapha built up in winter (emesis, nasya)', 3: 'clear the vāta built up in summer', 4: 'clear the pitta built up in the rains'}[s6] || 'no seasonal clearing named'}${[3, 6, 11].includes(sign) ? ' · ' + solarMonth + ' is one of the three clearing months' : ''}`, 'stated; months by the Sun\'s sign = our reading', 'Aṣṭāṅgahṛdaya Sū. 2.11-12, 7.55-57, 4.35, 13.33');
+  row('Āyurveda · nasya', 'Sun (season + day part)', `nasal drops for the healthy this season: ${['at noon', 'in the forenoon', 'in the evening', 'when the sun is out', 'in the forenoon', 'at noon'][s6]}; when ill: kapha morning, pitta noon, vāta evening or night`, 'stated', 'Aṣṭāṅgahṛdaya Sū. 20.14-15');
+  // nāṭya and kāma: five-part day (our reading)
+  const fifth = Math.min(4, Math.floor(D.f * 5)), midN = D.part === 'night' && Math.abs(D.f - .5) < 1 / 15;
+  const play = sandhya ? 'twilight: no play' : midN ? 'midnight: no play' : D.part === 'day' ? ['dawn: comic plays full of jest, and pathos, that drive off sleep', 'forenoon: plays pleasing to the ear, rising from dharma', 'midday: no play', 'afternoon: plays of strength, heavy on instruments', 'late afternoon: no time named'][fifth] : fifth === 0 ? 'evening (pradoṣa): love plays in the kaiśikī style, with dance, music and song' : 'no time named';
+  row('Nāṭya', 'Sun (day part)', play, 'stated; day parts as fifths of day and night = our reading', 'Nāṭyaśāstra 27.91-95 (ch. 27, Muktabodha ed.)');
+  const KS = D.part === 'day' ? ['rise, wash, dress, scent; then the day\'s business', 'forenoon meal; then parrots, games, quail fights and a day nap', 'pastimes and the day nap', 'afternoon: dressed, to the salon (goṣṭhī); afternoon meal', 'evening meal (Cārāyaṇa)'][fifth] : fifth === 0 ? 'pradoṣa: music; then the scented room, waiting for the beloved' : 'night: the beloved, messengers, visits';
+  row('Kāmaśāstra', 'Sun (day part)', `the townsman's day: ${KS}`, 'stated order; mapping to fifths of the day = our reading', 'Kāmasūtra 1.4.5-13');
+  if (lunarMonth === 'Āśvina' && tithi === 15) row('Kāmaśāstra', 'Moon (full)', 'kaumudī-jāgara: the full-moon night watch festival', 'festival stated; Āśvina full moon = the commentary (Yaśodhara)', 'Kāmasūtra 1.4.27');
   return R;
 }
 function drawSciences(S) {

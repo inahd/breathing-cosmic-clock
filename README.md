@@ -17,6 +17,9 @@ says, each line labelled stated or our reading, with its verse. It also covers
 the seasons and yearly doṣa cycle (Aṣṭāṅgahṛdaya), farming days and two rain-forecast
 rules (Kṛṣi-Parāśara, Bṛhatsaṃhitā 21), star natures (Bṛhatsaṃhitā 97), household-rite
 windows (Āśvalāyana and Āpastamba gṛhyasūtras) and the day watches of rāgas
-(Saṅgītaratnākara 2.2).
+(Saṅgītaratnākara 2.2), plus tithi and karaṇa lords, wedding and temple-installation
+stars (Bṛhatsaṃhitā 59, 98-99), tree planting (Bṛhatsaṃhitā 54), Āṣāḍha rain watches,
+what a śrāddha brings (Viṣṇusmṛti 78), daily āyurveda regimen and nasya times,
+play times (Nāṭyaśāstra 27) and the townsman's day (Kāmasūtra 1.4).
 
 The data is precomputed. This copy cannot calculate other places or dates.
