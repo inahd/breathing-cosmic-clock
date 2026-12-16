@@ -20,6 +20,11 @@ windows (Āśvalāyana and Āpastamba gṛhyasūtras) and the day watches of rā
 (Saṅgītaratnākara 2.2), plus tithi and karaṇa lords, wedding and temple-installation
 stars (Bṛhatsaṃhitā 59, 98-99), tree planting (Bṛhatsaṃhitā 54), Āṣāḍha rain watches,
 what a śrāddha brings (Viṣṇusmṛti 78), daily āyurveda regimen and nasya times,
-play times (Nāṭyaśāstra 27) and the townsman's day (Kāmasūtra 1.4).
+play times (Nāṭyaśāstra 27) and the townsman's day (Kāmasūtra 1.4). An "Everyday" group
+adds plain daily rules: what to eat this season (Aṣṭāṅgahṛdaya Sū. 3), meal timing
+(Manusmṛti 4.62), the next ekādaśī fast (Garuḍapurāṇa 1.125), travel days and the
+barred direction for the weekday, haircut days, oil, tooth-stick and meat days
+(Nāradapurāṇa 1.56), rain signs in summer and the rains (Bṛhatsaṃhitā 28), ghaṭī and
+muhūrta time (Sūryasiddhānta 1.11-12) and the house-room plan (Nāradapurāṇa 1.56.585-587).
 
 The data is precomputed. This copy cannot calculate other places or dates.

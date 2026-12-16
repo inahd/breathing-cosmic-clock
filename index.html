@@ -1052,6 +1052,18 @@ const SCI_TREE_STARS = [11, 20, 25, 3, 16, 13, 26, 4, 18, 15, 7, 21, 0, 12];
 const SCI_SRADDHA_WD = {Su: 'health', Mo: 'good fortune', Ma: 'victory in battle', Me: 'all wishes', Ju: 'the learning one wants', Ve: 'wealth', Sa: 'long life'};
 const SCI_SRADDHA_STAR = ['horses', 'long life', 'heaven', 'offspring', 'brahmanic splendour', 'success in work', 'land', 'prosperity', 'fortune (śrī)', 'all wishes', 'good fortune', 'wealth', 'first place among kin', 'handsome sons', 'success in trade', 'gold', 'friends', 'kingship', 'farming', 'success at sea', 'all wishes', 'all wishes', 'salt', 'health', 'base metals', 'a house', 'cows'];
 const SCI_SRADDHA_TITHI = ['a house and fair wives', 'a daughter who brings blessings', 'all wishes', 'cattle', 'handsome sons', 'winning at dice', 'farming', 'trade', 'cattle', 'horses', 'sons with brahmanic splendour', 'gold and silver', 'good fortune', '', 'all wishes'];
+// Everyday rules (round 4): seasonal food, travel, haircut, household days, rain signs, house plan
+const SCI_FOOD = [
+  ['śiśira (late winter)', 'as in early winter: digestion is strongest; sweet, sour and salty food, wheat, urad, sugarcane, milk dishes, meat; oil massage, sun, warm clothes', 'Sū. 3.17-20'],
+  ['vasanta (spring)', 'light, dry food: old barley and wheat, honey; exercise; avoid heavy, cold, oily, sour and sweet food and day sleep', 'Sū. 3.18-26'],
+  ['grīṣma (summer)', 'sweet, cool, liquid, oily food: barley flour (saktu) with sugar and water, rice with milk; avoid salty, pungent and sour food, hard exercise and the sun; a day nap in a cool place', 'Sū. 3.27-41'],
+  ['varṣā (rains)', 'digestion is weak: light food, old grains, meat soups, a little honey, boiled or rain water; avoid river water, day sleep, hard work and the sun', 'Sū. 3.42-48'],
+  ['śarad (autumn)', 'bitter, sweet and astringent light food: rice, green gram, barley; water warmed by the sun and cooled by the moon (haṃsodaka); avoid curd, oils, fat and overeating', 'Sū. 3.49-54'],
+  ['hemanta (early winter)', 'digestion is strongest: sweet, sour and salty food, wheat, urad, sugarcane, milk dishes, meat; oil massage, sun, warm clothes', 'Sū. 3.7-16']];
+const SCI_TRAVEL_STARS = [16, 6, 4, 12, 26, 0, 7, 22, 21];
+const SCI_DISA_SULA = {Sa: 'east', Mo: 'east', Ju: 'south', Ve: 'west', Su: 'west', Me: 'north', Ma: 'north'};
+const SCI_HAIR_STARS = [0, 6, 7, 4, 17, 26, 12, 13, 14, 21, 22, 23];
+const SCI_RAIN_SIGNS = 'frogs croak loudly; ants carry their eggs to higher ground; snakes mate or climb trees; cats scratch the ground; cattle gaze up at the sun; dogs climb onto roofs; a halo rings the Moon';
 const SCI_DOSA = [['kapha', 'ujjāyī removes kapha (HYP 2.52)'], ['pitta', 'śītalī removes pitta (HYP 2.58)'], ['vāta', 'sūrya-bhedana removes vāta (HYP 2.50)']];
 const sciMin = hm => { const m = /^(\d\d):(\d\d)/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; };
 function sciIn(win, now) { const m = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(win || ''); if (!m) return false; const a = sciMin(m[1]), b = sciMin(m[2]), n = sciMin(now); return a <= b ? n >= a && n < b : n >= a || n < b; }
@@ -1182,6 +1194,35 @@ function sciRows(S) {
   const KS = D.part === 'day' ? ['rise, wash, dress, scent; then the day\'s business', 'forenoon meal; then parrots, games, quail fights and a day nap', 'pastimes and the day nap', 'afternoon: dressed, to the salon (goṣṭhī); afternoon meal', 'evening meal (Cārāyaṇa)'][fifth] : fifth === 0 ? 'pradoṣa: music; then the scented room, waiting for the beloved' : 'night: the beloved, messengers, visits';
   row('Kāmaśāstra', 'Sun (day part)', `the townsman's day: ${KS}`, 'stated order; mapping to fifths of the day = our reading', 'Kāmasūtra 1.4.5-13');
   if (lunarMonth === 'Āśvina' && tithi === 15) row('Kāmaśāstra', 'Moon (full)', 'kaumudī-jāgara: the full-moon night watch festival', 'festival stated; Āśvina full moon = the commentary (Yaśodhara)', 'Kāmasūtra 1.4.27');
+  // everyday rules (round 4)
+  const FD = SCI_FOOD[s6];
+  row('Everyday · food', 'Sun (season)', `${FD[0]}: ${FD[1]}; take all six tastes every day, leaning on the season's`, 'stated; season by the Sun\'s sidereal sign = our reading', 'Aṣṭāṅgahṛdaya ' + FD[2] + ', 3.55-57');
+  row('Everyday · meals', 'Sun (day)', 'eat when the last meal is digested, at the proper time, warm and not too much; not very early, not very late, and no evening meal if still full from the morning', 'stated', 'Manusmṛti 4.62; Aṣṭāṅgahṛdaya Sū. 8.34-35');
+  const srt = +f.sr_tithi || 0, srn = (srt - 1) % 15 + 1;
+  let eka = '';
+  if (srn === 11) eka = 'today is ekādaśī (by the tithi at sunrise): fast; break the fast tomorrow, on dvādaśī';
+  else if (srn === 12) eka = 'today is dvādaśī: break yesterday\'s ekādaśī fast';
+  else {
+    const c = cols.sr_tithi; let hit = null, prev = srn;
+    if (c) for (let j = 0; j < c.i.length; j++) { if (c.i[j] <= S.i) continue; const v = +ds.table[c.v[j]], vn = (v - 1) % 15 + 1; if ((vn === 11) || (vn > 11 && prev < 11 && vn > prev)) { hit = [c.i[j], v]; break; } prev = vn; }
+    eka = hit ? `next ekādaśī fast: ${fmt(tOf(hit[0])).split(',')[0]} (${hit[1] > 15 ? 'dark' : 'bright'} half)` : 'next ekādaśī: beyond this data window';
+  }
+  row('Everyday · fasting', 'Moon (tithi at sunrise)', eka + '; fast on the 11th of both halves, prefer the one joined to the 12th, avoid one touched by the 10th', 'stated; the day runs sunrise to sunrise and takes the tithi at sunrise = our reading', 'Garuḍapurāṇa 1.125.1-6');
+  const trBadT = [6, 8, 12, 4, 9, 14].includes(n) || tithi === 15 || tithi === 30 || tithi === 1, trStar = SCI_TRAVEL_STARS.includes(nk);
+  row('Everyday · travel', 'week, Moon (tithi, star)', `setting out: don't go ${SCI_DISA_SULA[wd] || '?'} today (weekday) · tithi ${trBadT ? 'barred' : 'fine'} · star ${star} ${trStar ? 'good' : 'not named'}`, 'stated; Śravaṇa reads a doubtful word = our reading', 'Nāradapurāṇa 1.56.622-625');
+  const hcBadT = [4, 9, 14, 8].includes(n) || tithi === 15 || tithi === 30, hcWd = ['Ve', 'Ju', 'Me', 'Mo'].includes(wd), hcStar = SCI_HAIR_STARS.includes(nk), hcTime = D.part === 'night' || sandhya;
+  const hcOK = !hcBadT && hcWd && hcStar && !hcTime;
+  row('Everyday · haircut', 'week, Moon (tithi, star), Sun (day)', `${hcOK ? 'a good time for a haircut' : 'not a named time for a haircut'}: weekday ${hcWd ? 'good' : 'not named'} · tithi ${hcBadT ? 'barred' : 'fine'}${n === 14 ? ' (no shaving on the 14th)' : ''} · star ${hcStar ? 'good' : 'not named'} · ${hcTime ? 'not at night or twilight' : 'daytime'}; not after an oil rub or a meal`, 'stated for the first tonsure (caula) and the 14th; using it for any haircut = our reading', 'Nāradapurāṇa 1.56.140, 336-341');
+  const hh = [];
+  if (n === 6 || ['Su', 'Ma'].includes(wd) || yname === 'Vaidhṛti') hh.push('no oil rub today');
+  if ([1, 6, 9, 11, 12].includes(n) || tithi === 30 || tithi === 15 || n === 8 || n === 14 || yname === 'Vyatīpāta' || (sun % 30) < 1) hh.push('no tooth-stick today');
+  if (n === 8) hh.push('no meat today');
+  if (tithi === 15 || tithi === 30) hh.push('keep apart from one\'s partner tonight');
+  row('Everyday · household', 'week, Moon (tithi), yoga', hh.length ? hh.join(' · ') : 'no household bans today', 'stated; parva = 8th, 14th, full and new moon, saṅkrānti = the Sun\'s first degree of a sign = our reading', 'Nāradapurāṇa 1.56.140-143');
+  if (s6 === 2 || s6 === 3) row('Everyday · weather', 'Sun (season)', 'signs of coming rain: ' + SCI_RAIN_SIGNS, 'stated', 'Bṛhatsaṃhitā 28.4-11');
+  const since = x - (D.part === 'day' ? D.sr : D.ss), len = D.part === 'day' ? D.ss - D.sr : D.nsr - D.ss, gh = since / 24;
+  row('Everyday · time', 'Sun (day)', `${Math.floor(gh)} ghaṭī ${Math.floor((gh % 1) * 60)} pala since ${D.part === 'day' ? 'sunrise' : 'sunset'} · muhūrta ${Math.min(15, Math.floor(since / len * 15) + 1)} of 15 this ${D.part}`, 'units stated (60 pala = 1 ghaṭī = 24 min; 2 ghaṭī = 1 muhūrta); 15 equal muhūrtas from sunrise/sunset = our reading', 'Sūryasiddhānta 1.11-12');
+  row('Vāstu · house', 'fixed (compass)', 'rooms: bath E, kitchen SE, bedroom S, study SW, dining W, grain store NW, shrine N, dairy NE', 'stated', 'Nāradapurāṇa 1.56.585-587');
   return R;
 }
 function drawSciences(S) {
