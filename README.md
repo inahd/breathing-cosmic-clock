@@ -13,6 +13,10 @@ the texts state, not newly discovered links.
 
 The **Sciences** tab shows, for the moment on the clock, what each Vedic science
 (jyotiṣa, āyurveda, svarodaya, haṭhayoga, Arthaśāstra, tantra, vāstu, dharmaśāstra)
-says, each line labelled stated or our reading, with its verse.
+says, each line labelled stated or our reading, with its verse. It also covers
+the seasons and yearly doṣa cycle (Aṣṭāṅgahṛdaya), farming days and two rain-forecast
+rules (Kṛṣi-Parāśara, Bṛhatsaṃhitā 21), star natures (Bṛhatsaṃhitā 97), household-rite
+windows (Āśvalāyana and Āpastamba gṛhyasūtras) and the day watches of rāgas
+(Saṅgītaratnākara 2.2).
 
 The data is precomputed. This copy cannot calculate other places or dates.
