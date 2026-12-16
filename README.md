@@ -47,4 +47,15 @@ sign (Bṛhajjātaka 5.23-25); an optional `planets` object (name → sidereal l
 the natal file places planets other than the Sun and Moon. Every line carries a label and
 a verse. It is what the texts say, not health advice: no outcome test supports these rules.
 
+Four more sections sit below it. **The sky in the rites**: the Jñānārṇava ṣoḍhā-nyāsa
+puts the 27 stars head to feet in sky order (the same column as the time-body), the 12
+signs in a ring (up the right side, down the left) and seven tissue goddesses in Caraka's
+tissue order; the older Bṛhatsaṃhitā 104 star-body is shown beside it. The Moon's star,
+the Sun's sign, the rising sign and a name's first letter are marked (the name stays in
+the browser tab and is not saved). **Planet's taste** (Bṛhajjātaka 2.14) against the doṣa
+it raises by Caraka's rules (a lead). **The house as a body**: Bṛhatsaṃhitā 52 and
+Mayamata 7, head NE and head E, the same limb rule, and the Samarāṅgaṇa door ban that
+turns with the Sun's sign. **Timing for medicine**: Bṛhatsaṃhitā 97 and Muhūrtacintāmaṇi
+2.15/2.40 against Suśruta's bad-omen stars.
+
 The data is precomputed. This copy cannot calculate other places or dates.

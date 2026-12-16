@@ -1368,7 +1368,7 @@ function drawMed(S) {
   const s6 = Math.floor(((sunS - 9 + 12) % 12) / 2), RT = SCI_RTU[s6];
   const DS = ['vāta', 'pitta', 'kapha'].map(d => [d, SCI_DOSA_YEAR[d].indexOf(s6)]).filter(x => x[1] >= 0).map(([d, k]) => `${d} ${['builds up', 'flares', 'settles'][k]}`);
   const N = MED_NATAL ? medNatal() : null;
-  const key = [step, third, D.part, sunS, moonS, lagS, s6, MED_DIR, MED_NATAL, NATAL ? NATAL.birth_local : ''].join('|');
+  const key = [step, third, D.part, sunS, moonS, lagS, s6, MED_DIR, MED_NATAL, NATAL ? NATAL.birth_local : '', Math.floor(S.c.moon / (360 / 27)), f.lord, f.karana, MX_MAP, MX_RING, MX_NAME].join('|');
   if (key === MED_KEY) return; MED_KEY = key;
   const [nx, ny] = medSiteXY(step), [px, py] = medSiteXY(poison), bright = step < 15;
   // ---- figure ----
@@ -1419,7 +1419,173 @@ function drawMed(S) {
   <h3 style="margin:12px 0 6px">Planets, doṣas and tissues</h3>
   <table class="cmp"><thead><tr><th>planet</th><th>doṣa</th><th>tissue</th><th>illness list</th><th>wound site</th></tr></thead><tbody>${MED_PLANETS.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <p style="font-size:13px;color:var(--mute)">Doṣa: BJ 2.8-11 = BPHS 3.23-30 = JP 2.53-59 (all three agree). Tissue: BJ 2.11 = BPHS 3.31 (agree). Illness list: Phaladīpikā 14.2-9. Wound site: BPHS 17.4-5. <span style="color:#e8c27a">The last two columns disagree with each other: on a shuffle test they match no better than chance (3 of 7), and the planet's own signs' body bands fit Phaladīpikā 4 of 7 (p .13) and BPHS 2 of 7 (p .38), so that link is not shown (medical_jyotisa01).</span></p>
-  <details style="margin-top:8px"><summary>Where this comes from</summary><p style="font-size:14px">Sign bands: Bṛhajjātaka 1.4, BPHS 4.4-5 (Gemini = arms, the only variant), Jātakapārijāta 1.8, Phaladīpikā 1.4, Tantrarāja 31.12. Āyurveda's own classics use no planets for constitution (Caraka Vimāna 8.95); they use the birth star (Suśruta Sū. 32.4, Aṣṭāṅgahṛdaya Ni. 1.22) and the messenger's star and tithi (Suśruta Sū. 29.18-19, Caraka Indriya 12.68-69). Notes and tests: atlas-research medical_jyotisa01 and the doc "Medical astrology: the body in the chart and on the clock".</p></details>`;
+  ${medExtra(S)}
+  <details style="margin-top:8px"><summary>Where this comes from</summary><p style="font-size:14px">Sign bands: Bṛhajjātaka 1.4, BPHS 4.4-5 (Gemini = arms, the only variant), Jātakapārijāta 1.8, Phaladīpikā 1.4, Tantrarāja 31.12. Āyurveda's own classics use no planets for constitution (Caraka Vimāna 8.95); they use the birth star (Suśruta Sū. 32.4, Aṣṭāṅgahṛdaya Ni. 1.22) and the messenger's star and tithi (Suśruta Sū. 29.18-19, Caraka Indriya 12.68-69). Notes and tests: atlas-research medical_jyotisa01 and the doc "Medical astrology: the body in the chart and on the clock". Rite maps, taste, house body and medicine timing: real_applications01.</p></details>`;
+  medExtraBind();
+}
+/* ---- body maps from the rites, taste, house body, medicine timing (real_applications01) ---- */
+let MX_MAP = 'ja', MX_RING = true, MX_NAME = '';
+// sites on the front-view figure: R = body's right (viewer's left)
+const MX_XY = {forehead: [170, 32], 'R eye': [154, 55], 'L eye': [186, 55], 'R ear': [139, 63], 'L ear': [201, 63], 'R nostril': [163, 72], 'L nostril': [177, 72],
+  throat: [170, 108], 'R shoulder': [128, 124], 'L shoulder': [212, 124], 'R mid-arm': [97, 205], 'L mid-arm': [243, 205], 'R wrist': [66, 305], 'L wrist': [274, 305],
+  'R palm': [52, 336], 'L palm': [288, 336], navel: [170, 251], 'R hip': [140, 272], 'L hip': [200, 272], 'R thigh': [148, 360], 'L thigh': [192, 360],
+  'R knee': [148, 404], 'L knee': [192, 404], 'R shank': [143, 470], 'L shank': [197, 470], 'R foot': [138, 568], 'L foot': [202, 568],
+  'R ankle': [150, 548], 'L ankle': [190, 548], 'R testicle': [160, 318], 'L testicle': [180, 318], 'R belly': [152, 226], 'L belly': [188, 226],
+  'R head': [158, 20], 'L head': [182, 20], heart: [170, 186], 'svādhiṣṭhāna': [170, 292], 'mūlādhāra': [170, 322], brow: [170, 46], crown: [170, 10],
+  feet: [170, 572], shanks: [170, 470], knees: [170, 404], thighs: [170, 360], genitals: [170, 312], hips: [170, 272], sides: [170, 205], belly: [170, 230],
+  chest: [170, 160], back: [170, 175], arms: [170, 200], hands: [170, 336], fingers: [170, 350], nails: [170, 356], neck: [170, 104], ears: [170, 63],
+  mouth: [170, 88], teeth: [170, 84], 'laughter': [170, 92], nose: [170, 72], eyes: [170, 55], head: [170, 18], hair: [170, 6]};
+const MX_PAIR = {arms: ['R mid-arm', 'L mid-arm'], hands: ['R palm', 'L palm'], fingers: ['R palm', 'L palm'], nails: ['R palm', 'L palm'], ears: ['R ear', 'L ear'], eyes: ['R eye', 'L eye'],
+  feet: ['R foot', 'L foot'], shanks: ['R shank', 'L shank'], knees: ['R knee', 'L knee'], thighs: ['R thigh', 'L thigh'], sides: ['R belly', 'L belly'], hips: ['R hip', 'L hip']};
+// Jñānārṇava 14.82-94 = Bṛhattantrasāra nakṣatra-nyāsa: star, site, letters
+const MX_JA = [['forehead', 'a ā'], ['R eye', 'i ī'], ['L eye', 'u ū'], ['R ear', 'ṛ ṝ ḷ ḹ'], ['L ear', 'e'], ['R nostril', 'ai'], ['L nostril', 'o au'], ['throat', 'ka'],
+  ['R shoulder', 'kha ga'], ['L shoulder', 'gha ṅa'], ['R mid-arm', 'ca'], ['L mid-arm', 'cha ja'], ['R wrist', 'jha ña'], ['L wrist', 'ṭa ṭha'], ['R palm', 'ḍa'], ['L palm', 'ḍha ṇa'],
+  ['navel', 'ta tha da'], ['R hip', 'dha'], ['L hip', 'na pa pha'], ['R thigh', 'ba'], ['L thigh', 'bha'], ['R knee', 'ma'], ['L knee', 'ya ra'], ['R shank', 'la'], ['L shank', 'va śa'],
+  ['R foot', 'ṣa sa ha'], ['L foot', 'ḷa kṣa aṃ aḥ']];
+// Bṛhatsaṃhitā 104.1-5 = Matsya 54.9-20 nakṣatra-puruṣa (by star index)
+const MX_BS = ['knees', 'head', 'hips', 'shanks', 'eyes', 'hair', 'fingers', 'mouth', 'nails', 'nose', 'genitals', 'genitals', 'hands', 'forehead', 'teeth', 'arms', 'chest', 'neck', 'feet',
+  'thighs', 'thighs', 'ears', 'back', 'laughter', 'sides', 'sides', 'belly'];
+const MX_BS_NAME = {18: 'Mūla = "root" → feet', 12: 'Hasta = "hand" → hands', 21: 'Śravaṇa = "hearing" → ears', 15: 'Viśākhā = "forked branch" → arms', 4: 'Mṛgaśiras = "deer\'s head" → eyes',
+  10: 'Phalgunīs: lord Bhaga ("pleasure") → genitals', 11: 'Phalgunīs: lord Bhaga ("pleasure") → genitals'};
+// rāśi-nyāsa (Bṛhattantrasāra; Jñānārṇava 14.104-111): up the right side, down the left
+const MX_RASI = [['R ankle', 'a ā i ī'], ['R knee', 'u ū ṛ'], ['R testicle', 'ṝ ḷ ḹ'], ['R belly', 'e ai'], ['R shoulder', 'o au'], ['R head', 'aṃ aḥ śa ṣa sa ha ḷa kṣa'],
+  ['L head', 'ka-varga'], ['L shoulder', 'ca-varga'], ['L belly', 'ṭa-varga'], ['L testicle', 'ta-varga'], ['L knee', 'pa-varga'], ['L ankle', 'ya ra la va']];
+const MX_YOG = [['Ḍākinī', 'throat', 'skin (tvak)', 'rasa (whose seat is the skin)'], ['Rākinī', 'heart', 'blood', 'rakta'], ['Lākinī', 'navel', 'flesh', 'māṃsa'],
+  ['Kākinī', 'svādhiṣṭhāna', 'fat', 'medas'], ['Śākinī', 'mūlādhāra', 'bone', 'asthi'], ['Hākinī', 'brow', 'marrow', 'majjā'], ['Yākinī', 'crown', 'semen, all tissues', 'śukra']];
+// name letter → star (nakṣatra-nyāsa letter deal); IAST first, plain-ASCII guesses second
+const MX_LET = (() => { const m = {}; MX_JA.forEach(([, l], i) => l.split(' ').forEach(x => { if (!(x in m)) m[x] = i; })); return m; })();
+function mxLetter(name) {
+  let s = (name || '').trim().toLowerCase().normalize('NFC'); if (!s) return null;
+  const tries = ['kṣa', 'kṣ', 'aṃ', 'aḥ', 'ai', 'au', 'kh', 'gh', 'ch', 'jh', 'ṭh', 'ḍh', 'th', 'dh', 'ph', 'bh', 'sh', 'ś', 'ṣ'];
+  const ascii = {sh: 'śa', kh: 'kha', gh: 'gha', ch: 'ca', jh: 'jha', th: 'tha', dh: 'dha', ph: 'pha', bh: 'bha', ś: 'śa', ṣ: 'ṣa', 'kṣ': 'kṣa', 'ṭh': 'ṭha', 'ḍh': 'ḍha'};
+  for (const t of tries) if (s.startsWith(t)) { const k = ascii[t] || t; if (k in MX_LET) return {let: k, star: MX_LET[k], guess: t in ascii && !/[ṭḍśṣ]/.test(t)}; }
+  const c = s[0], vow = 'aāiīuūṛṝḷḹeo';
+  if (vow.includes(c)) return c in MX_LET ? {let: c, star: MX_LET[c], guess: false} : null;
+  const k = c + 'a'; if (k in MX_LET) return {let: k, star: MX_LET[k], guess: /[a-z]/.test(c) && 'td'.includes(c)};
+  return null;
+}
+const MX_RASA = [['Sun', 'pungent (kaṭu)', ['vāta', 'pitta'], ['pitta']], ['Moon', 'salty (lavaṇa)', ['pitta', 'kapha'], ['vāta', 'kapha']],
+  ['Mars', 'bitter (tikta)', ['vāta'], ['pitta']], ['Mercury', 'mixed (miśra)', ['vāta', 'pitta', 'kapha'], ['vāta', 'pitta', 'kapha']],
+  ['Jupiter', 'sweet (madhura)', ['kapha'], ['kapha']], ['Venus', 'sour (amla)', ['pitta', 'kapha'], ['vāta', 'kapha']], ['Saturn', 'astringent (kaṣāya)', ['vāta'], ['vāta']]];
+const MX_LORD = {Su: 0, Mo: 1, Ma: 2, Me: 3, Ju: 4, Ve: 5, Sa: 6};
+// BS 97.1-2 star counts (tārā), used by BS 97.3 for days to the end of a fever
+const MX_TARA = [3, 3, 6, 5, 3, 1, 5, 3, 6, 5, 8, 2, 5, 1, 1, 5, 4, 3, 11, 2, 8, 3, 5, 100, 2, 8, 32];
+// BS 97.6-11 star natures
+const MX_NAT = (() => { const n = Array(27).fill(''); const set = (l, v) => l.forEach(i => n[i] = v);
+  set([3, 11, 20, 25], 'fixed (dhruva)'); set([18, 5, 17, 8], 'sharp (tīkṣṇa)'); set([10, 19, 24, 1, 9], 'fierce (ugra)'); set([12, 0, 7], 'light (laghu)');
+  set([16, 13, 26, 4], 'soft (mṛdu)'); set([2, 15], 'mixed (miśra)'); set([21, 22, 23, 6, 14], 'moving (cara)'); return n; })();
+const MX_SU_BAD = new Set([2, 5, 8, 9, 18, 10, 19, 24, 1]);            // Suśruta Sū. 29.18
+const MX_MC_MED = new Set([0, 7, 12, 4, 13, 16, 26, 6, 14, 21, 22, 23, 18]); // MC 2.15: light, soft, moving + Mūla
+const MX_MC_BATH_NO = new Set([26, 6, 3, 11, 20, 25, 9, 14, 8]);        // MC 2.40: not Revatī, Punarvasu, fixed, Maghā, Svāti, Āśleṣā
+// house body: BS 52.51-54 (head NE) and Mayamata 7.49-56 (head E)
+const MX_HOUSE = [['head', 'Śikhī / Īśa (NE corner)', 'Āryaka (E)'], ['face', 'Āpa', '—'], ['breast / chest', 'Aryaman, Āpavatsa', '— (Brahmā = heart in both)'],
+  ['right arm, hand', 'Satya group; Savitṛ + Sāvitra (hand)', 'Savitṛ + Sāvindra (SE)'], ['left arm', 'the mirror deities on the left', 'Āpa + Āpavatsa (NE)'],
+  ['right side', 'Vitatha + Bṛhatkṣata; Vivasvān belly', 'Vivasvān (S)'], ['left side', 'mirror on the left', 'Mahīdhara (N)'],
+  ['genitals', 'Indra + Jayanta', 'Mitra (W; OCR unclear)'], ['legs', 'Yama group: thigh, knee, shank, buttock', '—'], ['feet', 'Pitṛ (SW corner)', 'Indra + Indrarāja (R), Rudra + Rudrajaya (L)']];
+const MX_DOORBAN = [[5, 6, 7, 'west'], [8, 9, 10, 'south'], [11, 0, 1, 'east'], [2, 3, 4, 'north']]; // Samarāṅgaṇa (āya chapter) vv. 8-11: Sun's sign → facing not to build
+function mxFigure(moonK, sunS, lagS, nameStar) {
+  const ja = MX_MAP === 'ja', dot = (x, y, r, fill, st, t) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${st}" stroke-width="1.3"><title>${esc(t)}</title></circle>`;
+  let g = `<g style="fill:#1f3350;stroke:#6f82a8;stroke-width:1">${MED_BODY_SVG}</g>`;
+  if (MX_RING) { const pts = MX_RASI.map(([s]) => MX_XY[s]);
+    g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#e8c27a" stroke-width="1.4" stroke-dasharray="4 3" opacity=".8"/>`;
+    MX_RASI.forEach(([s, l], k) => { const [x, y] = MX_XY[s], hi = k === sunS || k === lagS;
+      g += dot(x, y, hi ? 7 : 4.5, hi ? '#e8c27a' : '#5b4a2a', '#e8c27a', `${K.RASI[k]} (${l}): ${s}`) + `<text x="${x + (x < 170 ? -9 : 9)}" y="${y + 4}" font-size="10" text-anchor="${x < 170 ? 'end' : 'start'}" fill="#e8c27a">${esc(K.RASI[k])}${k === sunS ? ' ☉' : ''}${k === lagS ? ' L' : ''}</text>`; }); }
+  for (let i = 0; i < 27; i++) {
+    const site = ja ? MX_JA[i][0] : MX_BS[i], xs = !ja && MX_PAIR[site] ? MX_PAIR[site] : [site];
+    xs.forEach(s => { const [x, y] = MX_XY[s] || MX_XY[site]; const now = i === moonK, nm = i === nameStar;
+      g += dot(x, y, now || nm ? 7 : 3.5, now ? '#9fc3ff' : nm ? '#ff8fd0' : '#7fa6d9', now ? '#fff' : nm ? '#ff8fd0' : '#2a3a5c', `${K.NAK[i]}: ${site}${ja ? ' · ' + MX_JA[i][1] : ''}`); });
+  }
+  return `<svg viewBox="0 0 340 600" style="width:100%;max-width:340px;display:block;margin:auto" role="img" aria-label="Stars and signs laid on the body">${g}
+  <text x="170" y="597" font-size="9.5" text-anchor="middle" fill="#7f8aa8">front view · body's right on your left · sites placed by us</text></svg>`;
+}
+function medExtra(S) {
+  const f = S.f, moonK = Math.floor(S.c.moon / (360 / 27)) % 27, sunS = Math.floor(S.c.sun / 30) % 12, lagS = K.RASI.indexOf(f.kc_lagna);
+  const NL = mxLetter(MX_NAME), lord = MX_LORD[f.lord], ti = +f.tithi, n15 = (ti - 1) % 15 + 1, rikta = [4, 9, 14].includes(n15), amav = ti === 30;
+  const kp = MED_BANDS, sgnOfStar = i => Math.floor((i + .5) * (360 / 27) / 30);
+  const col = l => /^stated/.test(l) && !/our reading|lead/.test(l) ? '#9fd3a8' : '#e8c27a';
+  const row = (what, now, lab, src) => `<tr><td>${esc(what)}</td><td>${now}</td><td><span style="color:${col(lab)}">${esc(lab)}</span><br><span style="color:var(--mute);font-size:13px">${esc(src)}</span></td></tr>`;
+  const tag = (t, c) => `<span style="color:${c || '#e8c27a'};font-size:13px">[${esc(t)}]</span>`;
+  let h = `<h3 style="margin:16px 0 6px">The sky laid on the body in the rites (nyāsa)</h3>
+  <p style="font-size:14px">One Śrīvidyā rite (ṣoḍhā-nyāsa) touches the stars, the signs, the planets and seven goddesses of the tissues onto the worshipper's body, each with its letters. ${tag('stated: Jñānārṇava 14.77-111; copied in Bṛhattantrasāra', '#9fd3a8')} The same stars also have an older body map, from a Vaiṣṇava vow. ${tag('stated: Bṛhatsaṃhitā 104.1-5 = Matsya 54.9-20', '#9fd3a8')}</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:4px 0">
+    <label>star map <select id="mx-map"><option value="ja"${MX_MAP === 'ja' ? ' selected' : ''}>rite (Jñānārṇava): sky order, head to feet</option><option value="bs"${MX_MAP === 'bs' ? ' selected' : ''}>vow (Bṛhatsaṃhitā 104): by star names</option></select></label>
+    <label><input type="checkbox" id="mx-ring"${MX_RING ? ' checked' : ''}> sign ring</label>
+    <label>name <input id="mx-name" value="${esc(MX_NAME)}" placeholder="first letter, IAST best" style="width:150px"> <span style="color:var(--mute);font-size:12px">(kept in this tab only)</span></label></div>
+  ${mxFigure(moonK, sunS, lagS, NL ? NL.star : -1)}
+  <p style="font-size:13px;color:var(--mute);text-align:center">blue = Moon's star now · pink = your name's star · gold = signs (big = Sun's sign, rising sign)</p>`;
+  const R = [
+    row('Moon\'s star now, in the rite', `${K.NAK[moonK]} → <b>${esc(MX_JA[moonK][0])}</b> (letters ${esc(MX_JA[moonK][1])})`, 'stated', 'Jñānārṇava 14.82-94'),
+    row('same star, in the vow', `${K.NAK[moonK]} → <b>${esc(MX_BS[moonK])}</b>${MX_BS_NAME[moonK] ? ' · ' + esc(MX_BS_NAME[moonK]) : ''}`, MX_BS_NAME[moonK] ? 'stated; name reason = our reading' : 'stated', 'Bṛhatsaṃhitā 104.1-5; vow starts Caitra dark 8th, Moon in Mūla (104.6)'),
+    row('same star, on the time-body', `${K.NAK[moonK]} lies in ${K.RASI[sgnOfStar(moonK)]} → ${esc(kp[sgnOfStar(moonK)][0])}`, 'stated', 'BJ 1.4'),
+    row('Sun\'s sign in the sign ring', `${K.RASI[sunS]} → <b>${esc(MX_RASI[sunS][0])}</b> (${sunS < 6 ? 'right side, going up' : 'left side, coming down'})`, 'stated', 'Bṛhattantrasāra rāśi-nyāsa; Jñānārṇava 14.106-111'),
+    lagS >= 0 ? row('rising sign in the sign ring', `${K.RASI[lagS]} → <b>${esc(MX_RASI[lagS][0])}</b>`, 'stated', 'same') : '',
+    NL ? row('your name\'s first letter', `${esc(NL.let)} → ${K.NAK[NL.star]} → <b>${esc(MX_JA[NL.star][0])}</b>${NL.guess ? ' <span style="color:var(--mute)">(plain letters read as dental; type IAST to be sure)</span>' : ''}`, 'stated deal; our letter reading', 'Jñānārṇava 14.82-94 letters') :
+      row('your name\'s first letter', MX_NAME ? 'letter not recognised; try IAST (e.g. "Kṛṣṇa", "Śiva")' : 'type a name above', 'stated deal', 'Jñānārṇava 14.82-94 letters')];
+  h += `<table class="cmp" style="margin-top:8px"><thead><tr><th>reading</th><th>at this moment</th><th>label · source</th></tr></thead><tbody>${R.join('')}</tbody></table>
+  <h4 style="margin:12px 0 4px">How the maps compare</h4>
+  <table class="cmp"><thead><tr><th>comparison</th><th>result</th><th>label</th></tr></thead><tbody>
+  <tr><td>rite's star map vs the time-body (each star placed by its sign)</td><td>same column, head to feet, Aśvinī at the forehead: height match 0.99</td><td>${tag('stated in both; test real_applications01', '#9fd3a8')}</td></tr>
+  <tr><td>vow's star map vs the time-body, and vs sky order</td><td>no order at all (0.01 and 0.02; chance about 0.45). Several stars sit where their names point: ${esc(Object.values(MX_BS_NAME).filter((v, i, a) => a.indexOf(v) === i).join('; '))}</td><td>${tag('map stated; name reason = our reading, spotted')}</td></tr>
+  <tr><td>sign ring vs the time-body</td><td>the signs make a ring, not a column: Aries at the right ankle climbs to Virgo at the head, Libra comes down the left to Pisces at the ankle. Libra to Pisces keep the time-body's order; Aries to Virgo run backwards.</td><td>${tag('stated', '#9fd3a8')}</td></tr>
+  <tr><td>why a ring</td><td>The top of the ring falls where Sūryasiddhānta 12.45 splits the year: the Sun in Aries to Virgo is the gods' day, Libra to Pisces the demons'. Up for the bright half, down for the dark is the Moon walk's rule too (TR 26).</td><td>${tag('lead')}</td></tr>
+  <tr><td>planet sites vs planet tissues</td><td>Rite: Sun heart, Moon brow, Mars eyes, Mercury heart, Jupiter above the heart, Venus throat, Saturn navel, Rāhu mouth, Ketu anus (JA 14.78-80). Sending each planet's tissue (BJ 2.11) to its goddess's site lines up only Mars (1 of 6).</td><td>${tag('null')}</td></tr></tbody></table>
+  <h4 style="margin:12px 0 4px">Seven goddesses, seven tissues</h4>
+  <table class="cmp"><thead><tr><th>goddess</th><th>site</th><th>tissue (rite)</th><th>Caraka's tissue, same place in the order</th></tr></thead><tbody>
+  ${MX_YOG.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p style="font-size:13px;color:var(--mute)">Rite: Jñānārṇava 14.95-103 = Bṛhattantrasāra yoginī-nyāsa (petal letters 16, 12, 10, 6, 4, 2 by site). Āyurveda order rasa, rakta, māṃsa, medas, asthi, majjā, śukra: Caraka Ci. 15.16. ${tag('both stated; the match in order is direct', '#9fd3a8')} The route itself runs throat down to the base, then jumps to brow and crown.</p>`;
+  // ---- taste ----
+  const T = MX_RASA[lord];
+  h += `<h3 style="margin:16px 0 6px">Planet's taste and the doṣa it raises</h3>
+  <table class="cmp"><thead><tr><th>planet</th><th>its taste (BJ 2.14 = BPHS 3.34)</th><th>doṣas that taste raises (Caraka)</th><th>planet's own doṣa (BJ 2.8-11)</th><th>fit</th></tr></thead><tbody>
+  ${MX_RASA.map((r, i) => { const same = r[2].filter(x => r[3].includes(x)), full = same.length === r[2].length && same.length === r[3].length;
+    return `<tr${i === lord ? ' style="background:#e8c27a22"' : ''}><td>${esc(r[0])}${i === lord ? ' (day lord now)' : ''}</td><td>${esc(r[1])}</td><td>${esc(r[2].join(' + '))}</td><td>${esc(r[3].join(' + '))}</td><td>${full ? 'same' : same.length ? 'partly' : '<b>clash</b>'}</td></tr>`; }).join('')}</tbody></table>
+  <p style="font-size:14px">Today is ${esc(MX_RASA[lord][0])}'s day: its taste is ${esc(T[1])}, which raises ${esc(T[2].join(' and '))} by Caraka's rules. ${tag('stated lists; joining them = lead')} The taste a planet owns raises that planet's own doṣa exactly for 3 of 7 (Mercury, Jupiter, Saturn), partly for 3, and clashes for Mars: bitter cools pitta. A fit this good comes by chance about 4 times in 100 over all orders, about 7 to 9 in 100 if Mercury's "mixed" is held fixed. Taste rules: Caraka Sū. 1.66, Vi. 1.6.</p>`;
+  // ---- house as body ----
+  const ban = MX_DOORBAN.find(b => b.slice(0, 3).includes(sunS));
+  h += `<h3 style="margin:16px 0 6px">The house as a body</h3>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+  <svg viewBox="0 0 230 230" style="width:230px" role="img" aria-label="House plot with the two body axes">
+    <rect x="25" y="25" width="180" height="180" fill="#1d2a45" stroke="#6f82a8"/>
+    ${[1, 2, 3, 4, 5, 6, 7, 8].map(k => `<line x1="${25 + k * 20}" y1="25" x2="${25 + k * 20}" y2="205" stroke="#2f3f60"/><line x1="25" y1="${25 + k * 20}" x2="205" y2="${25 + k * 20}" stroke="#2f3f60"/>`).join('')}
+    <line x1="35" y1="35" x2="195" y2="195" stroke="#9fd3a8" stroke-width="3"/><circle cx="35" cy="35" r="7" fill="#9fd3a8"/>
+    <line x1="115" y1="35" x2="115" y2="195" stroke="#e8c27a" stroke-width="3" stroke-dasharray="6 4"/><circle cx="115" cy="35" r="7" fill="#e8c27a"/>
+    <text x="115" y="16" font-size="11" text-anchor="middle" fill="#cfd8ec">E (top)</text><text x="218" y="118" font-size="11" text-anchor="middle" fill="#cfd8ec">S</text>
+    <text x="115" y="224" font-size="11" text-anchor="middle" fill="#cfd8ec">W</text><text x="12" y="118" font-size="11" text-anchor="middle" fill="#cfd8ec">N</text>
+    ${ban ? `<rect x="${ban[3] === 'south' ? 205 : ban[3] === 'north' ? 19 : 25}" y="${ban[3] === 'east' ? 19 : ban[3] === 'west' ? 205 : 25}" width="${['east', 'west'].includes(ban[3]) ? 180 : 6}" height="${['east', 'west'].includes(ban[3]) ? 6 : 180}" fill="#ff8f8f"/>` : ''}
+  </svg>
+  <div style="flex:1;min-width:240px;font-size:14px"><p><b style="color:#9fd3a8">green</b>: Bṛhatsaṃhitā, head in the NE corner, feet SW, lying face down. <b style="color:#e8c27a">gold</b>: Mayamata, head east, face down, right side to the south. The two put the same deities round the plot, so the body is the same; it is turned one spoke (45°). ${tag('each stated; the turn = our reading')}</p>
+  <p>Both texts give the same working rule: a post, nail or pit pressing one of the body's limbs or weak points hurts the owner in that same limb. Bṛhatsaṃhitā adds that if the owner's limb itches during the rite, a bone lies buried at that spot. ${tag('stated: BS 52.57-59; Mayamata 7.55-56', '#9fd3a8')}</p>
+  <p>Now: the Sun is in ${K.RASI[sunS]}, so Samarāṅgaṇa forbids starting a house that faces <b>${esc(ban ? ban[3] : '?')}</b> (red edge). The banned face goes west → south → east → north as the Sun moves through the year, 3 signs each. ${tag('stated: Samarāṅgaṇasūtradhāra, āya chapter vv. 8-11 (GOS ed., our OCR read)', '#9fd3a8')}</p></div></div>
+  <table class="cmp"><thead><tr><th>limb</th><th>Bṛhatsaṃhitā 52.51-54 (deity)</th><th>Mayamata 7.49-54 (deity)</th></tr></thead><tbody>${MX_HOUSE.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p style="font-size:13px;color:var(--mute)">Mayamata read from a held OCR copy (some names unclear). Samarāṅgaṇa's own vāstu-man chapter did not come through our OCR; Matsya's (ch. 253-256) is not held. The vāstu tab shows the separate turning vāstu-man (MC 12.19).</p>`;
+  // ---- medicine timing ----
+  const nat = MX_NAT[moonK], laghu = [0, 7, 12].includes(moonK), suBad = MX_SU_BAD.has(moonK), mcMed = MX_MC_MED.has(moonK), mcDay = ['Su', 'Mo', 'Me', 'Ju', 'Ve'].includes(f.lord),
+    bathStar = !MX_MC_BATH_NO.has(moonK), bathDay = !['Mo', 'Ve'].includes(f.lord), suTithi = [4, 6, 9].includes(n15) || n15 === 15 || amav;
+  const yn = b => b ? '<b style="color:#9fd3a8">yes</b>' : '<b style="color:#ff8f8f">no</b>';
+  const M = [
+    row('Moon\'s star and its nature', `${K.NAK[moonK]} · ${esc(nat)}`, 'stated', 'BS 97.6-11'),
+    row('illness starting today', `the text says a fever begun in ${K.NAK[moonK]} ends in <b>${MX_TARA[moonK]}</b> days (its star count)`, 'stated', 'BS 97.3, counts 97.1-2'),
+    row('star for giving medicine?', `old rule (light stars only): ${yn(laghu)} · later rule (light, soft, moving stars and Mūla): ${yn(mcMed)}`, 'stated', 'BS 97.9; Muhūrtacintāmaṇi 2.15'),
+    row('day and tithi for medicine', `weekday ${esc(f.lord)}: ${yn(mcDay)} · tithi ${n15}${ti > 15 ? ' dark' : ''}: ${yn(!rikta && !amav)} (not 4, 9, 14 or new moon)`, 'stated', 'Muhūrtacintāmaṇi 2.15; not on one\'s birth star or tithi either'),
+    row('Suśruta: messenger reaching the physician now', `star a bad omen: ${suBad ? '<b style="color:#ff8f8f">yes</b>' : 'no'} · tithi a bad omen: ${suTithi ? '<b style="color:#ff8f8f">yes</b>' : 'no'}`, 'stated', 'Suśruta Sū. 29.18-19 (also noon, midnight, the twilights)'),
+    row('bath on recovery', `star ${yn(bathStar)} · tithi must be 4, 9 or 14: ${yn(rikta)} · not Monday or Friday: ${yn(bathDay)}`, 'stated', 'Muhūrtacintāmaṇi 2.40'),
+    row('cutting work (śastra)', `fierce stars (the three Pūrvās, Bharaṇī, Maghā): ${yn(nat.startsWith('fierce'))}`, 'stated', 'BS 97.8'),
+    row('days for physicians and drugs', `Jupiter's day (also Venus's for herbs): ${yn(f.lord === 'Ju' || f.lord === 'Ve')} · karaṇa now ${esc(f.karana)}${f.karana === 'Śakuni' ? ' (Śakuni: medicines)' : ''}`, 'stated', 'BS 103.62-63; BS 99.5')];
+  h += `<h3 style="margin:16px 0 6px">Timing for medicine</h3>
+  <table class="cmp"><thead><tr><th>reading</th><th>at this moment</th><th>label · source</th></tr></thead><tbody>${M.join('')}</tbody></table>
+  <h4 style="margin:12px 0 4px">Jyotiṣa's medicine stars against Suśruta's bad-omen stars</h4>
+  <table class="cmp"><thead><tr><th>comparison</th><th>result</th><th>label</th></tr></thead><tbody>
+  <tr><td>Muhūrtacintāmaṇi's 13 medicine stars vs Suśruta's 9 bad-omen stars</td><td>overlap 1 (Mūla), where chance gives about 4; as small or smaller by chance under 1 in 100</td><td>${tag('fits; both sort by the same star natures, so it is cheap')}</td></tr>
+  <tr><td>the one overlap</td><td>Mūla means "root"; medicines are roots</td><td>${tag('our reading')}</td></tr>
+  <tr><td>Bṛhatsaṃhitā's stars for cutting vs Suśruta's bad omens</td><td>all 5 fierce stars are on Suśruta's list (chance about 2 in 1000): the same "fierce" class read as a tool by one and as an omen by the other</td><td>${tag('stated lists; the reading is ours')}</td></tr>
+  <tr><td>tithis 4, 9, 14</td><td>barred for medicine (MC 2.15) but required for the recovery bath (MC 2.40); "riktā" means empty</td><td>${tag('stated; the "empty it out" reason = our reading')}</td></tr></tbody></table>`;
+  return h;
+}
+function medExtraBind() {
+  const m = document.getElementById('mx-map'); if (!m) return;
+  m.onchange = ev => { MX_MAP = ev.target.value; MED_KEY = ''; render(true); };
+  document.getElementById('mx-ring').onchange = ev => { MX_RING = ev.target.checked; MED_KEY = ''; render(true); };
+  const nm = document.getElementById('mx-name'); nm.onchange = ev => { MX_NAME = ev.target.value; MED_KEY = ''; render(true); };
 }
 document.getElementById('med-dir').checked = MED_DIR;
 document.getElementById('med-dir').onchange = ev => { MED_DIR = ev.target.checked; try { localStorage.setItem('bcc-med-dir', MED_DIR ? 'on' : 'off'); } catch (e) {} render(true); };
