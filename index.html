@@ -297,6 +297,7 @@ button:disabled{opacity:.5;cursor:default}
       <button role="tab" id="t-cmp" aria-selected="false">Compare</button>
       <button role="tab" id="t-read" aria-selected="false">Reading</button>
       <button role="tab" id="t-sci" aria-selected="false">Sciences</button>
+      <button role="tab" id="t-natal" aria-selected="false">Natal</button>
     </div>
 
     <div class="pane" id="p-ring" hidden><div id="ringinfo"></div></div>
@@ -358,6 +359,17 @@ button:disabled{opacity:.5;cursor:default}
       <details style="margin-top:12px"><summary>Where this comes from</summary><p>Ledger and checks: atlas-research projects/vedic_sciences01, 02 and 03 (Arthaśāstra shadow rule vs a real gnomon: off by at most about 22 minutes on the Tropic at midsummer; Haṭhayogapradīpikā sittings = the samāna breath clock's four middles). Verses were read in the held texts: Aṣṭāṅgahṛdaya Sū. 1.8, Manu 3.276 and 4.113-114, Arthaśāstra 1.19 and 2.20, Haṭhayogapradīpikā 2.11, 2.48-58, 3.112.</p></details>
     </div>
 
+    <div class="pane" id="p-natal" hidden>
+      <h2>Natal: a birth moment on the clock beside this moment</h2>
+      <p style="font-size:15px;margin:0 0 8px">Load a natal file made on your own computer with <code>natal_clock.py</code> (atlas-research, natal_clock01). The file stays in this browser only (local storage). Nothing is uploaded and no birth data is part of this page.</p>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <label class="btn" style="cursor:pointer">Load natal file<input type="file" id="natal-file" accept=".json,application/json" hidden></label>
+        <button id="natal-forget" type="button">Forget it</button>
+        <label style="font-size:14px"><input type="checkbox" id="natal-marks"> birth marks on the wheel (pink)</label>
+        <span id="natal-status" style="color:var(--mute);font-size:14px"></span>
+      </div>
+      <div id="natal"></div>
+    </div>
     <div class="pane" id="p-read" hidden>
       <h2>Full reading at this moment</h2><div class="kv" id="kv"></div>
       <h2 style="margin-top:14px">How to read the body</h2>
@@ -501,6 +513,7 @@ function drawBody(m, S) {
   ring(cx, cy, R * .645, R * .725, 30, lonA(0), -12, k => k < 15 ? `rgba(220,225,255,${.06 + k * .013})` : `rgba(220,225,255,${.25 - (k - 15) * .013})`, '#414e73');
   for (const tt of [7, 22, 29]) { g.beginPath(); g.arc(cx, cy, R * .685, rad(lonA(tt * 12 + 12)), rad(lonA(tt * 12))); g.strokeStyle = COL.insert; g.lineWidth = 3; g.stroke(); }
   for (const tt of [0, 180]) { const [x0, y0] = P(cx, cy, R * .645, lonA(tt)), [x1, y1] = P(cx, cy, R * .725, lonA(tt)); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = COL.hinge; g.lineWidth = 3; g.stroke(); }
+  if (NATAL && NATAL.atoms && NATAL_MARKS) natalMarks(cx, cy, R, fs);
   // vowel petals
   const mb = S.month, pl = .5 + .12 * (1 - mb.ang / 36);
   const tn = K.NITYA.indexOf(S.f.t_nitya), dn = K.NITYA.indexOf(S.f.d_nitya), yn = K.NITYA.indexOf(S.f.y_nitya);
@@ -1231,6 +1244,83 @@ function drawSciences(S) {
     `<tr><td>${esc(r.sci)}</td><td style="color:var(--mute)">${esc(r.gear)}</td><td>${esc(r.reading)}</td><td><span style="color:${col(r.label)}">${esc(r.label)}</span><br><span style="color:var(--mute);font-size:13px">${esc(r.src)}</span></td></tr>`).join('')}</tbody></table>`;
 }
 
+/* ---------------- natal (birth file is local only: file input + localStorage, never fetched or sent) ---------------- */
+let NATAL_MARKS = true; try { NATAL_MARKS = localStorage.getItem('bcc-natal-marks') !== 'off'; } catch (e) {}
+let NATAL = null; try { NATAL = JSON.parse(localStorage.getItem('bcc-natal') || 'null'); } catch (e) { NATAL = null; }
+const NAT_TARA = ['Janma', 'Sampat', 'Vipat', 'Kṣema', 'Pratyari', 'Sādhaka', 'Vadha', 'Mitra', 'Parama-mitra'];
+const NAT_BODY = ['big toe', 'top of the foot', 'ankle', 'knee', 'genitals', 'navel', 'heart', 'breast', 'throat', 'nose', 'eye', 'ear', 'between the brows', 'temple', 'crown'];
+const natWalk = s => (s < 15 ? 'right ' + NAT_BODY[s] : 'left ' + NAT_BODY[29 - s]);
+const natThird = ['kapha', 'pitta', 'vāta'];
+const natDay = s => s ? Date.parse(s + 'T12:00:00Z') : NaN;
+function natPeriod(list, t, a = 'start', b = 'end') { return list.find(p => natDay(p[a]) <= t && t < natDay(p[b])); }
+function natBhukti(md, t) {
+  const L = NATAL.vim_lords, Y = NATAL.vim_years, k = L.indexOf(md.lord), s = natDay(md.start), tot = natDay(md.end) - s; let x = s;
+  for (let j = 0; j < 9; j++) { const kk = (k + j) % 9, d = tot * Y[kk] / 120; if (t < x + d) return {lord: L[kk], end: new Date(x + d).toISOString().slice(0, 10)}; x += d; }
+  return null;
+}
+function drawNatal(S) {
+  const el = document.getElementById('natal'), st = document.getElementById('natal-status');
+  if (!NATAL) { st.textContent = 'No natal file loaded.'; el.innerHTML = `<p style="font-size:15px">Make the file on your machine:<br><code>python3 natal_clock.py --profile ~/.config/natal_clock/profile.json --json natal.json</code><br>then load <code>natal.json</code> here. The profile holds the birth time and place; keep it and the output private.</p>`; return; }
+  st.textContent = `Loaded: birth ${NATAL.birth_local} (${NATAL.birth_place}). Kept in this browser only.`;
+  const f = S.f, A = NATAL.atoms, t = tOf(S.m), D = S.day, third = Math.min(2, Math.floor(D.f * 3));
+  const nakNow = +f.nak, tithiNow = +f.tithi, d27 = ((nakNow - A.nak) % 27 + 27) % 27, tc = d27 % 9;
+  const row = (sys, b, n, same, lab) => `<tr${same ? ' style="background:#20304a"' : ''}><td>${esc(sys)}</td><td>${esc(b)}</td><td>${esc(n)}</td><td style="color:${same ? '#9fd3a8' : 'var(--mute)'}">${same ? 'same' : ''}</td><td style="color:var(--mute);font-size:13px">${esc(lab)}</td></tr>`;
+  const R = [
+    ['tithi', `${A.tithi} (${NATAL.rows[0].birth})`, `${tithiNow} (${f.tithi_name})`, A.tithi === tithiNow, 'stated · SS ch.2'],
+    ['Moon star', `${K.NAK[A.nak]} ${A.pada}`, f.nak_name, A.nak === nakNow, 'stated'],
+    ['yoga · karaṇa', `${A.yoga} · ${A.karana}`, `${f.yoga} · ${f.karana}`, A.yoga === f.yoga && A.karana === f.karana, 'stated'],
+    ['weekday', A.vara, f.sv_wd, A.vara === f.sv_wd, 'stated'],
+    ['Sun sign', A.sun_sign, f.l1y_sign, A.sun_sign === f.l1y_sign, 'stated (sidereal)'],
+    ['tithi Nityā', A.t_nitya, f.t_nitya, A.t_nitya === f.t_nitya, 'stated (TR; fold)'],
+    ['TR 25 day Nityā', `${A.d_vidya} (${A.d_nitya})`, `${f.d_vidya} (${f.d_nitya})`, A.d_vidya === f.d_vidya, 'stated (TR 25)'],
+    ['Kālanityā year', `${A.kn_year} · ${A.y_nitya}`, `${f.kn_year} · ${f.y_nitya}`, A.kn_year === +f.kn_year, 'count stated; epoch ours'],
+    ['half-watch', `${A.hw_part} ${A.hw_no} · ${A.hw_guard}`, `${f.hw_part} ${f.hw_no} · ${f.hw_guard}`, A.hw_part === f.hw_part && A.hw_no === +f.hw_no, 'stated (SvT 7.42-46)'],
+    ['vāstu ring cell', A.vastu_name, f.vastu_name, A.vastu_name === f.vastu_name, 'ring stated; walk ours'],
+    ['samāna (day breath)', A.sam_nos, f.sam_nos, A.sam_nos === f.sam_nos, 'stated (TS 6.62-68)'],
+    ['Śivasvarodaya nostril', `${A.sv_nos} · ${A.sv_el}`, `${f.sv_nos} · ${f.sv_el}`, A.sv_nos === f.sv_nos && A.sv_el === f.sv_el, 'stated (ŚSv)'],
+    ['Kālacakra (lagna)', `${A.kc_lagna} · ${A.kc_nos}`, `${f.kc_lagna} · ${f.kc_nos}`, A.kc_lagna === f.kc_lagna && A.kc_nos === f.kc_nos, 'stated (LKT 2); side rule assumed'],
+    ['TR 27 breath', A.tr27, f.tr27, A.tr27 === f.tr27, 'as built (TR 27)'],
+    ['āyurveda, time of day', `${natThird[A.third]} (${A.part})`, `${natThird[third]} (${D.part})`, A.third === third && A.part === D.part, 'stated order (AH Sū 1.8)'],
+    ['body, Moon walk (nectar)', natWalk(A.step), natWalk(tithiNow - 1), A.step === tithiNow - 1, 'stated (Īśānaśiva 39.152; TR 26)'],
+  ];
+  const same = R.filter(r => r[3]).length;
+  const md = natPeriod(NATAL.dasa, t), bh = md ? natBhukti(md, t) : null, yg = natPeriod(NATAL.yogini, t);
+  const mdT = md ? ((NATAL.vim_lords.indexOf(md.lord) - A.nak % 9) % 9 + 9) % 9 : null;
+  const upcoming = NATAL.returns.filter(r => natDay(r.date) >= t - 864e5).slice(0, 8);
+  const lt = NATAL.lifetime, rw = (NATAL.return_windows || [])[0];
+  el.innerHTML = `
+  <h3 style="margin:6px 0">Your clocks at this moment</h3>
+  <table class="cmp"><tbody>
+    <tr><td>Moon's star from the birth star (tārā)</td><td><b>${tc + 1} ${NAT_TARA[tc]}</b> (round ${Math.floor(d27 / 9) + 1})</td><td style="color:var(--mute);font-size:13px">stated; also used by vāstu (house star) and āyurveda (onset star)</td></tr>
+    ${md ? `<tr><td>Vimśottarī daśā · bhukti</td><td><b>${esc(md.lord)}</b> to ${esc(md.end)} · ${esc(bh ? bh.lord + ' to ' + bh.end : '')}</td><td style="color:var(--mute);font-size:13px">stated (BPHS); daśā lord = tārā ${mdT + 1} ${NAT_TARA[mdT]} (same 9-digit: ours)</td></tr>` : ''}
+    ${yg ? `<tr><td>Yoginī daśā</td><td><b>${esc(yg.name)}</b> (${esc(yg.lord)}) to ${esc(yg.end)}</td><td style="color:var(--mute);font-size:13px">stated (BPHS / Ṣaṭtriṃśat)</td></tr>` : ''}
+    <tr><td>Moon walk, steps from birth</td><td>${((tithiNow - 1 - A.step) % 30 + 30) % 30} of 30 · nectar now at ${esc(natWalk(tithiNow - 1))}</td><td style="color:var(--mute);font-size:13px">stated walk; distance = ours</td></tr>
+  </tbody></table>
+  <h3 style="margin:12px 0 6px">Birth | this moment, system by system <span style="color:var(--mute);font-weight:400">(${same}/${R.length} the same now)</span></h3>
+  <table class="cmp"><thead><tr><th>system</th><th>at birth</th><th>now</th><th></th><th>label</th></tr></thead><tbody>${R.map(r => row(...r)).join('')}</tbody></table>
+  <p style="font-size:13px;color:var(--mute)">Day clocks (half-watch, samāna, āyurveda third, vāstu cell) match every day at the birth hour; they say nothing personal. The calendar wheels match only on return days; the Kali-day and Kali-year Nityā wheels almost never.</p>
+  <h3 style="margin:12px 0 6px">Where the systems lock together</h3>
+  <ul style="font-size:15px;padding-left:18px">${NATAL.interlocks.map(i => `<li>${esc(i.text)} <span style="color:${/^stated/.test(i.label) ? '#9fd3a8' : '#e8c27a'};font-size:13px">[${esc(i.label)}; ${esc(i.src)}]</span></li>`).join('')}</ul>
+  <h3 style="margin:12px 0 6px">Returns to the birth slots</h3>
+  ${lt ? `<p style="font-size:15px">Over 100 years the tithi birthday and the star birthday fall on the same day in ${lt.same_day_years.length} years; only ${esc(lt.full_returns.filter(x => x.thursday).map(x => x.date).join(', ') || 'none')} is also the birth weekday${rw ? `. On that day ${rw.max} of ${rw.n} day-scale systems read as at birth at once (${esc(rw.best.join(', '))} local): the Moon gear leaves the birth tithi before the Sun gears reach the birth hour, so they never all line up` : ''}.</p>` : ''}
+  <table class="cmp"><tbody>${upcoming.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.kind)}</td><td>${esc(r.what)}</td><td style="color:var(--mute);font-size:13px">${esc(r.label)}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin:12px 0 6px">Vāstu for this owner</h3>
+  <p style="font-size:15px">House stars to use (counted from the birth star, avoiding 3, 5, 7): ${esc(NATAL.vastu.good_house_stars.join(', '))}. Avoid: ${esc(NATAL.vastu.avoid.join(', '))}. <span style="color:#9fd3a8;font-size:13px">[stated: Samarāṅgaṇasūtradhāra 36; area from MC 12.2]</span></p>`;
+}
+document.getElementById('natal-file').onchange = ev => { const fl = ev.target.files[0]; if (!fl) return; fl.text().then(tx => { const d = JSON.parse(tx); if (!d.atoms || !d.rows) throw new Error('not a natal_clock file'); NATAL = d; try { localStorage.setItem('bcc-natal', tx); } catch (e) {} render(true); }).catch(e => { document.getElementById('natal-status').textContent = 'Could not read that file: ' + e.message; }); };
+document.getElementById('natal-marks').checked = NATAL_MARKS;
+document.getElementById('natal-marks').onchange = ev => { NATAL_MARKS = ev.target.checked; try { localStorage.setItem('bcc-natal-marks', NATAL_MARKS ? 'on' : 'off'); } catch (e) {} render(true); };
+document.getElementById('natal-forget').onclick = () => { NATAL = null; try { localStorage.removeItem('bcc-natal'); } catch (e) {} render(true); };
+
+function natalMarks(cx, cy, R, fs) {   // birth Sun, Moon, lagna on the zodiac; birth tithi on the tithi ring (pink)
+  const A = NATAL.atoms, col = '#ff8fd0';
+  const tick = (lon, r0, r1, lab) => { const a = lonA(lon), [x0, y0] = P(cx, cy, R * r0, a), [x1, y1] = P(cx, cy, R * r1, a), [xt, yt] = P(cx, cy, R * (r1 + .045), a);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); text(lab, xt, yt, fs * .72, col, a + 90, 'center', 600); };
+  if (A.sun_sid != null) tick(A.sun_sid, .89, 1.0, 'b☉');
+  if (A.moon_sid != null) tick(A.moon_sid, .8, 1.0, 'b☽');
+  if (A.lagna_sid != null) tick(A.lagna_sid, .89, 1.0, 'bL');
+  const e0 = (A.tithi - .5) * 12; tick(e0, .645, .725, '');
+}
 /* ---------------- state + render loop ---------------- */
 function state(m) {
   const i = Math.max(0, Math.min(ds.n - 1, Math.floor(m))), f = {};
@@ -1587,6 +1677,7 @@ function render(force) {
     else if (tab === 'cmp') drawCompare(S);
     else if (tab === 'ring') drawRingInfo(S);
     else if (tab === 'sci') drawSciences(S);
+    else if (tab === 'natal') drawNatal(S);
     else drawKV(S);
     glossify(document.getElementById('p-' + tab));
     drawScrubCursor(); }
@@ -1691,7 +1782,7 @@ document.getElementById('location-form').onsubmit = async (event) => {
   } catch (error) { locStatus.textContent = error.message; }
   finally { loc('run').disabled = false; }
 };
-const TABS = ['ring', 'breath', 'vastu', 'joints', 'coup', 'cmp', 'read', 'sci'];
+const TABS = ['ring', 'breath', 'vastu', 'joints', 'coup', 'cmp', 'read', 'sci', 'natal'];
 document.getElementById('ringsel').onchange = ev => { RINGMODE = ev.target.value; render(true); };
 document.getElementById('seatsel').onchange = ev => { SEATS = ev.target.value; render(true); };
 document.getElementById('bldsel').onchange = ev => { BLD = ev.target.value; render(true); };

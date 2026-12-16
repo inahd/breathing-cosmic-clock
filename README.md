@@ -27,4 +27,14 @@ barred direction for the weekday, haircut days, oil, tooth-stick and meat days
 (Nāradapurāṇa 1.56), rain signs in summer and the rains (Bṛhatsaṃhitā 28), ghaṭī and
 muhūrta time (Sūryasiddhānta 1.11-12) and the house-room plan (Nāradapurāṇa 1.56.585-587).
 
+The **Natal** tab puts a birth moment on the clock beside the moment on the scrubber.
+It holds no birth data: you make a natal file on your own computer with
+`natal_clock.py` (atlas-research, `projects/natal_clock01`) from a private profile, then
+load it in the tab. The file stays in your browser (local storage) and the "Forget it"
+button removes it. The tab shows your tārā, Vimśottarī and Yoginī daśā at the scrubbed
+moment, every system's reading at birth and now, the stated rules that make one science
+read another's birth slot (tārā count in vāstu and āyurveda, the birth syllable), the
+dates when the wheels return to the birth slots, and pink birth marks on the wheel.
+Keep natal files out of this public repository.
+
 The data is precomputed. This copy cannot calculate other places or dates.
