@@ -296,6 +296,7 @@ button:disabled{opacity:.5;cursor:default}
       <button role="tab" id="t-coup" aria-selected="false">Couplings</button>
       <button role="tab" id="t-cmp" aria-selected="false">Compare</button>
       <button role="tab" id="t-read" aria-selected="false">Reading</button>
+      <button role="tab" id="t-sci" aria-selected="false">Sciences</button>
     </div>
 
     <div class="pane" id="p-ring" hidden><div id="ringinfo"></div></div>
@@ -348,6 +349,13 @@ button:disabled{opacity:.5;cursor:default}
       <h2>Compare two moments</h2>
       <div class="ctl" style="margin-bottom:8px"><button id="pinA">Pin this moment as A</button><button id="goA">Go to A</button></div>
       <div id="cmp"><p style="font-size:15px;color:var(--mute)">Pin a moment, then scrub or play to another. Rows that differ are highlighted; A's Sun and Moon stay on the body as faint ghosts and A is marked on the scrubber.</p></div>
+    </div>
+
+    <div class="pane" id="p-sci" hidden>
+      <h2>What each Vedic science says at this moment</h2>
+      <p style="font-size:15px;margin:0 0 8px">Each line is one science reading the clock. Green = a held text says it (stated). Amber = our reading. The Sun-driven parts give states (body, breath, the king's day); the Moon and star parts time acts. No science here moves another science's clock.</p>
+      <div id="sci"></div>
+      <details style="margin-top:12px"><summary>Where this comes from</summary><p>Ledger and checks: atlas-research projects/vedic_sciences01 (Arthaśāstra shadow rule vs a real gnomon: off by at most about 22 minutes on the Tropic at midsummer; Haṭhayogapradīpikā sittings = the samāna breath clock's four middles). Verses were read in the held texts: Aṣṭāṅgahṛdaya Sū. 1.8, Manu 3.276 and 4.113-114, Arthaśāstra 1.19 and 2.20, Haṭhayogapradīpikā 2.11, 2.48-58, 3.112.</p></details>
     </div>
 
     <div class="pane" id="p-read" hidden>
@@ -1007,6 +1015,60 @@ const pin = () => { PIN = {m: pos, span, place}; drawScrub(); showTab('cmp'); };
 document.getElementById('pinA').onclick = pin; document.getElementById('pinbar').onclick = pin;
 document.getElementById('goA').onclick = () => { if (!PIN) return; activateDataset(PIN.place, PIN.span, PIN.m); };
 
+/* ---------------- Vedic sciences now (vedic_sciences01) ---------------- */
+const SCI_AS_DAY = ['guard arrangements; hear income and spending', 'affairs of townsfolk and country people', 'bath, meal and study',
+  'receive gold revenue; appoint superintendents', 'council of ministers by letter; reports of spies', 'own leisure, or deliberation',
+  'inspect elephants, horses, chariots and troops', 'plan campaigns with the commander'];
+const SCI_AS_NIGHT = ['see the secret agents', 'bath, meal and study', 'go to bed to music', 'sleep', 'sleep',
+  'wake to music; think over the śāstra and the day\'s duties', 'deliberate; send out spies', 'blessings from priests; see the physician, chief cook and astrologer'];
+const SCI_DOSA = [['kapha', 'ujjāyī removes kapha (HYP 2.52)'], ['pitta', 'śītalī removes pitta (HYP 2.58)'], ['vāta', 'sūrya-bhedana removes vāta (HYP 2.50)']];
+const sciMin = hm => { const m = /^(\d\d):(\d\d)/.exec(hm || ''); return m ? +m[1] * 60 + +m[2] : null; };
+function sciIn(win, now) { const m = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(win || ''); if (!m) return false; const a = sciMin(m[1]), b = sciMin(m[2]), n = sciMin(now); return a <= b ? n >= a && n < b : n >= a || n < b; }
+function sciRows(S) {
+  const f = S.f, D = S.day, x = minOf(S.m), at = v => fmt(ds.t0 + v * 60e3, true), now = fmt(tOf(S.m), true), R = [];
+  const row = (sci, gear, reading, label, src) => R.push({sci, gear, reading, label, src});
+  const eighth = Math.min(8, Math.floor(D.f * 8) + 1), third = Math.min(2, Math.floor(D.f * 3));
+  const tithi = +f.tithi || 0, n = (tithi - 1) % 15 + 1, dark = tithi > 15;
+  // jyotiṣa
+  row('Jyotiṣa · gaṇita', 'Moon, star, week', `${f.tithi_name} · ${f.nak_name} · ${f.yoga} yoga · ${f.karana} · weekday lord ${f.lord}`, 'stated', 'Sūryasiddhānta ch. 2 (computed by the engine)');
+  const inR = sciIn(f.rahu_kala, now), inG = sciIn(f.gulika, now), inY = sciIn(f.yamaganda, now);
+  const open = K.COUPLED.filter(r => S.C[r.key] === true);
+  row('Jyotiṣa · muhūrta', 'week + Sun', `Rāhu-kāla ${f.rahu_kala}${inR ? ' (now)' : ''} · gulika ${f.gulika}${inG ? ' (now)' : ''} · yamagaṇḍa ${f.yamaganda}${inY ? ' (now)' : ''}`, 'stated', 'printed pañcāṅga rule, half-watch engine 7/7');
+  row('Jyotiṣa · muhūrta', 'Moon, star, week', open.length ? 'windows open: ' + open.map(r => r.layer.replace(/^C /, '')).join(', ') : 'no coupled window open', 'stated', open.length ? open.map(r => r.label.replace(/^stated /, '')).join('; ') : 'Muhūrtacintāmaṇi ch. 1, 6');
+  // āyurveda
+  row('Āyurveda', 'Sun (day/night)', `${SCI_DOSA[third][0]} time: ${['first', 'middle', 'last'][third]} third of the ${D.part}`, 'stated order; equal thirds = our reading', 'Aṣṭāṅgahṛdaya Sū. 1.8 (kapha beginning, pitta middle, vāta end of day and night)');
+  if (/^Puṣya/.test(f.nak_name || '')) row('Āyurveda', 'Moon (star)', 'Moon in Puṣya: the star medical texts name most for making and giving medicine', 'our reading', 'science_clocks01 word count (acts on Moon/star)');
+  // svarodaya + yoga
+  row('Svarodaya', 'Sun + Moon (tithi)', `Śivasvarodaya: ${f.sv_nos} nostril, element ${f.sv_el}`, 'stated', 'Śivasvarodaya (tithi sets the first nostril)');
+  row('Svarodaya', 'Sun (day)', `Tantrasadbhāva samāna: ${f.sam_nos}`, 'stated', 'Tantrasadbhāva 6.62-68');
+  const day = [['dawn', D.part === 'day' ? D.sr : D.nsr], ['noon', (D.sr + D.ss) / 2], ['dusk', D.ss], ['midnight', (D.ss + D.nsr) / 2], ['dawn', D.nsr]];
+  const next = day.filter(([, t]) => t > x).sort((a, b) => a[1] - b[1])[0] || day[4];
+  row('Yoga · haṭha', 'Sun (day)', `next breath-holding sitting: ${next[0]} at ${at(next[1])} (sittings at dawn, noon, dusk, midnight)`, 'stated', 'Haṭhayogapradīpikā 2.11');
+  if (eighth === 1) row('Yoga · haṭha', 'Sun (day)', `first half-watch after ${D.part === 'day' ? 'sunrise' : 'sunset'}: time for stirring the śakti`, 'stated half-watch; starting at sunrise/sunset = our reading', 'Haṭhayogapradīpikā 3.112');
+  row('Yoga ↔ Āyurveda', 'Sun (day)', `breath for this ${SCI_DOSA[third][0]} third: ${SCI_DOSA[third][1]}`, 'remedy stated; pairing with the time = our reading', 'Haṭhayogapradīpikā 2.48-58 + Aṣṭāṅgahṛdaya Sū. 1.8');
+  // arthaśāstra
+  row('Arthaśāstra', 'Sun (day/night)', `${D.part} eighth ${eighth}: ${(D.part === 'day' ? SCI_AS_DAY : SCI_AS_NIGHT)[eighth - 1]}`, 'stated', `Arthaśāstra 1.19.${D.part === 'day' ? 8 + eighth : [18, 19, 20, 20, 20, 21, 22, 23][eighth - 1]}`);
+  if (D.part === 'day') { const g = D.f <= .5 ? D.f : 1 - D.f, s = g > .004 ? 1 / (2 * g) - 1 : null;
+    row('Arthaśāstra', 'Sun (day)', s == null ? 'shadow too long to state (sun on the horizon)' : `rule's shadow of a 12-finger gnomon: ${s >= 1 ? s.toFixed(1) + ' gnomon lengths' : (s * 12).toFixed(1) + ' fingers'}`, 'stated formula; matches the real shadow only when the noon sun is near overhead', 'Arthaśāstra 2.20.39-41 (= BSS 12.52 rule)'); }
+  // tantra
+  row('Tantra · Nityā', 'Moon (tithi)', `tithi Nityā ${f.t_nitya}`, 'stated', 'Tantrarāja (Nityā per tithi)');
+  row('Tantra · Nityā', 'Sun (day)', `day-vidyā ${f.d_vidya} (${f.d_nitya}) · ghaṭikā ${f.ghatika} letter ${f.gh_letter}`, 'stated', 'Tantrarāja ch. 25');
+  // vāstu
+  row('Vāstu', 'Sun (day)', `32-cell ring now at ${f.vastu_name}`, 'our reading (ring turned once a day)', 'breath_lens01: vāstu 32 ring = tuṭi day');
+  // dharmaśāstra
+  const sandhya = Math.min(Math.abs(x - D.sr), Math.abs(x - D.ss), Math.abs(x - D.nsr)) < 48;
+  const noStudy = n === 15 ? (dark ? 'amāvāsyā' : 'pūrṇimā') : n === 14 ? 'caturdaśī' : n === 8 ? 'aṣṭamī' : '';
+  row('Dharmaśāstra', 'Moon (tithi)', noStudy ? `no Veda study today (${noStudy})` : 'study allowed by tithi', noStudy === 'aṣṭamī' ? 'aṣṭakā read as aṣṭamī = our reading' : 'stated', 'Manu 4.113-114');
+  if (sandhya) row('Dharmaśāstra', 'Sun (day)', 'twilight (sandhyā): no Veda study; time for sandhyā worship', 'stated; 48-minute width = our reading', 'Manu 4.113; Arthaśāstra 1.19.17');
+  if (dark && n >= 10 && n !== 14) row('Dharmaśāstra', 'Moon (tithi)', 'dark-half tithi favoured for śrāddha', 'stated', 'Manu 3.276');
+  return R;
+}
+function drawSciences(S) {
+  const col = l => l.startsWith('stated') && !l.includes('our reading') ? '#9fd3a8' : '#e8c27a';
+  document.getElementById('sci').innerHTML = `<table class="cmp"><thead><tr><th>science</th><th>clock part</th><th>what it says now</th><th>label · source</th></tr></thead><tbody>${sciRows(S).map(r =>
+    `<tr><td>${esc(r.sci)}</td><td style="color:var(--mute)">${esc(r.gear)}</td><td>${esc(r.reading)}</td><td><span style="color:${col(r.label)}">${esc(r.label)}</span><br><span style="color:var(--mute);font-size:13px">${esc(r.src)}</span></td></tr>`).join('')}</tbody></table>`;
+}
+
 /* ---------------- state + render loop ---------------- */
 function state(m) {
   const i = Math.max(0, Math.min(ds.n - 1, Math.floor(m))), f = {};
@@ -1362,6 +1424,7 @@ function render(force) {
     else if (tab === 'coup') drawCouplings(S);
     else if (tab === 'cmp') drawCompare(S);
     else if (tab === 'ring') drawRingInfo(S);
+    else if (tab === 'sci') drawSciences(S);
     else drawKV(S);
     glossify(document.getElementById('p-' + tab));
     drawScrubCursor(); }
@@ -1466,7 +1529,7 @@ document.getElementById('location-form').onsubmit = async (event) => {
   } catch (error) { locStatus.textContent = error.message; }
   finally { loc('run').disabled = false; }
 };
-const TABS = ['ring', 'breath', 'vastu', 'joints', 'coup', 'cmp', 'read'];
+const TABS = ['ring', 'breath', 'vastu', 'joints', 'coup', 'cmp', 'read', 'sci'];
 document.getElementById('ringsel').onchange = ev => { RINGMODE = ev.target.value; render(true); };
 document.getElementById('seatsel').onchange = ev => { SEATS = ev.target.value; render(true); };
 document.getElementById('bldsel').onchange = ev => { BLD = ev.target.value; render(true); };

@@ -11,4 +11,8 @@ Every part carries an evidence label: **stated** (a source text says it),
 Leads and fits are not proven. The page shows shared dials and couplings that
 the texts state, not newly discovered links.
 
+The **Sciences** tab shows, for the moment on the clock, what each Vedic science
+(jyotiṣa, āyurveda, svarodaya, haṭhayoga, Arthaśāstra, tantra, vāstu, dharmaśāstra)
+says, each line labelled stated or our reading, with its verse.
+
 The data is precomputed. This copy cannot calculate other places or dates.
