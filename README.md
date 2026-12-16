@@ -37,4 +37,14 @@ read another's birth slot (tārā count in vāstu and āyurveda, the birth sylla
 dates when the wheels return to the birth slots, and pink birth marks on the wheel.
 Keep natal files out of this public repository.
 
+The **Body & medicine** tab lays the chart on the body, as the jyotiṣa and āyurveda
+texts state it, beside the clock's own body walks. It shows the 12 sign bands head to
+feet (Bṛhajjātaka 1.4 and parallels), the Moon walk's nectar and poison sites, the doṣa
+for this part of the day and season (Aṣṭāṅgahṛdaya Sū. 1.8, 12.24-25), and the planets'
+doṣas and tissues. A toggle shows the two directions: signs run down the body, the Moon
+walk climbs. With a natal file loaded, the birth planets go on the body from the rising
+sign (Bṛhajjātaka 5.23-25); an optional `planets` object (name → sidereal longitude) in
+the natal file places planets other than the Sun and Moon. Every line carries a label and
+a verse. It is what the texts say, not health advice: no outcome test supports these rules.
+
 The data is precomputed. This copy cannot calculate other places or dates.
